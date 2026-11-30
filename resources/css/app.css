@@ -2,6 +2,15 @@
 @tailwind components;
 @tailwind utilities;
 
+/* iOS zooms focused form controls whose text is smaller than 16px. */
+@supports (-webkit-touch-callout: none) {
+    @media (pointer: coarse) {
+        :is(input, select, textarea):not([type='checkbox']):not([type='radio']) {
+            font-size: 16px;
+        }
+    }
+}
+
 /* ── Genie-pop animation ─────────────────────────────────────────────────── */
 /* Open: element flies in from the button position (--genie-dx/dy), starting
    tiny and translating to the circle's natural centre with an elastic bounce. */
