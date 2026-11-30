@@ -5,6 +5,8 @@ import BaseElementsInput from '@/Components/BaseElementsInput';
 
 const booleanEl = { id: 1, name: 'burako', label: 'Burako', points: 100, input_type: 'boolean' };
 const quantityEl = { id: 2, name: 'clean_canastra', label: 'Clean Canastra', points: 200, input_type: 'quantity' };
+const cleanComodinEl = { id: 3, name: 'clean_comodin_canastra', label: 'Clean Comodin Canastra', points: 2000, input_type: 'boolean' };
+const dirtyComodinEl = { id: 4, name: 'dirty_comodin_canastra', label: 'Dirty Comodin Canastra', points: 1000, input_type: 'boolean' };
 const elements = [booleanEl, quantityEl];
 
 describe('BaseElementsInput', () => {
@@ -20,6 +22,53 @@ describe('BaseElementsInput', () => {
 
         expect(screen.getByRole('checkbox')).toBeInTheDocument();
         expect(screen.getByLabelText('Burako')).toBeInTheDocument();
+    });
+
+    it('renders one Clean and one Dirty Comodin Canastra entry for four players', () => {
+        render(
+            <BaseElementsInput
+                elements={[cleanComodinEl, dirtyComodinEl]}
+                onChange={() => {}}
+                playerCount={4}
+                teamId={10}
+                values={{ 3: false, 4: false }}
+            />,
+        );
+
+        expect(screen.getByLabelText('Clean Comodin Canastra')).toBeInTheDocument();
+        expect(screen.getByLabelText('Dirty Comodin Canastra')).toBeInTheDocument();
+        expect(screen.queryByLabelText('Clean Comodin Canastra 2')).not.toBeInTheDocument();
+    });
+
+    it('renders two Clean and two Dirty Comodin Canastra entries for five players', () => {
+        render(
+            <BaseElementsInput
+                elements={[cleanComodinEl, dirtyComodinEl]}
+                onChange={() => {}}
+                playerCount={5}
+                teamId={10}
+                values={{ 3: false, '3:2': false, 4: false, '4:2': false }}
+            />,
+        );
+
+        expect(screen.getByLabelText('Clean Comodin Canastra 1')).toBeInTheDocument();
+        expect(screen.getByLabelText('Clean Comodin Canastra 2')).toBeInTheDocument();
+        expect(screen.getByLabelText('Dirty Comodin Canastra 1')).toBeInTheDocument();
+        expect(screen.getByLabelText('Dirty Comodin Canastra 2')).toBeInTheDocument();
+    });
+
+    it('includes both comodin slots in the round total for five players', () => {
+        render(
+            <BaseElementsInput
+                elements={[cleanComodinEl, dirtyComodinEl]}
+                onChange={() => {}}
+                playerCount={5}
+                teamId={10}
+                values={{ 3: true, '3:2': true, 4: true, '4:2': false }}
+            />,
+        );
+
+        expect(screen.getByTestId('current-round-score')).toHaveTextContent('5000');
     });
 
     it('renders a number input for quantity elements', () => {

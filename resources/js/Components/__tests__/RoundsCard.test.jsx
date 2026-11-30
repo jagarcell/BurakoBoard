@@ -94,6 +94,29 @@ describe('RoundsCard', () => {
         expect(screen.getAllByText('Team Beta').length).toBeGreaterThanOrEqual(1);
     });
 
+    it('shows a second comodin canastra entry for games with five players', async () => {
+        const dualElements = [
+            { id: 1, name: 'burako', label: 'Burako', points: 100, input_type: 'boolean' },
+            { id: 3, name: 'clean_comodin_canastra', label: 'Clean Comodin Canastra', points: 2000, input_type: 'boolean' },
+            { id: 4, name: 'dirty_comodin_canastra', label: 'Dirty Comodin Canastra', points: 1000, input_type: 'boolean' },
+        ];
+        api.get.mockResolvedValueOnce({
+            data: { data: { base_elements: dualElements } },
+        });
+
+        const fivePlayerTeams = [
+            { ...teamA, players: [{ id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }, { id: 5 }] },
+            { ...teamB, players: [{ id: 6 }, { id: 7 }, { id: 8 }, { id: 9 }, { id: 10 }] },
+        ];
+
+        render(<RoundsCard initialTeams={fivePlayerTeams} initialRounds={[]} selectedGame={selectedGame} />);
+
+        expect(await screen.findAllByLabelText('Clean Comodin Canastra 1')).toHaveLength(2);
+        expect(screen.getAllByLabelText('Clean Comodin Canastra 2')).toHaveLength(2);
+        expect(screen.getAllByLabelText('Dirty Comodin Canastra 1')).toHaveLength(2);
+        expect(screen.getAllByLabelText('Dirty Comodin Canastra 2')).toHaveLength(2);
+    });
+
     it('renders a checkbox for each boolean base element per team', async () => {
         render(<RoundsCard initialTeams={[teamA, teamB]} initialRounds={[]} selectedGame={selectedGame} />);
 
