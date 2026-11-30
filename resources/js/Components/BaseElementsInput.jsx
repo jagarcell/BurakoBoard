@@ -26,13 +26,19 @@ const CardPointsScanner = lazy(() => import('@/Components/CardPointsScanner'));
  * @param {boolean}  readOnly         - When true all inputs are disabled, errors are hidden, and the total row is omitted.
  * @param {boolean}  showBaseElements - When false, all input sections (Check Achievements, Quantity,
  *                                      and Cards) are hidden; only the Score total remains visible.
+ * @param {number}   playerCount      - Total players in the game; 5+ renders dual comodin canastra entries.
  *
  * Logic: When an element has a non-zero `penalty` value and is not active (boolean unchecked or
  * quantity = 0), the points slot displays the penalty as a negative score (e.g. −100 pts) in
  * rose/red text, giving the user a visual cue that a deduction will be applied.
  */
-export default function BaseElementsInput({ elements, teamId, values = {}, onChange, errors = {}, cardsInHand = 0, cardsOnTable = 0, onCardsChange, cardErrors = {}, readOnly = false, showBaseElements = true, amendedElementIds = [], amendedCardFields = {}, showCardScanner = true, onEditingStart }) {
+export default function BaseElementsInput({ elements, teamId, values = {}, onChange, errors = {}, cardsInHand = 0, cardsOnTable = 0, onCardsChange, cardErrors = {}, readOnly = false, showBaseElements = true, amendedElementIds = [], amendedCardFields = {}, showCardScanner = true, onEditingStart, playerCount = 0 }) {
     const [scannerTarget, setScannerTarget] = useState(null);
+    const dualComodinNames = new Set(['clean_comodin_canastra', 'dirty_comodin_canastra']);
+    const needsDualComodinEntry = (el) =>
+        playerCount > 4 && el.input_type === 'boolean' && dualComodinNames.has(el.name);
+    const getSlotKey = (elementId, slotIndex) =>
+        slotIndex > 1 ? `${elementId}:2` : elementId;
     // When a score_override boolean element is checked both cardsInHand and
     // cardsOnTable are subtracted from the base score (penalty mode).
     const scoreOverrideActive = elements.some((el) => el.score_override && !!values[el.id]);
@@ -42,6 +48,13 @@ export default function BaseElementsInput({ elements, teamId, values = {}, onCha
     const canastrasAllZero = elements
         .filter((el) => el.name.includes('canastra') && !el.score_override)
         .every((el) => {
+            if (needsDualComodinEntry(el)) {
+                const first = values[el.id];
+                const second = values[getSlotKey(el.id, 2)];
+
+                return !first && !second;
+            }
+
             const val = values[el.id];
 
             return el.input_type === 'boolean' ? !val : (parseInt(val, 10) || 0) === 0;
@@ -53,6 +66,16 @@ export default function BaseElementsInput({ elements, teamId, values = {}, onCha
         const raw = values[el.id];
 
         if (el.input_type === 'boolean') {
+            if (needsDualComodinEntry(el)) {
+                const secondRaw = values[getSlotKey(el.id, 2)];
+                const firstActive = !!raw;
+                const secondActive = !!secondRaw;
+
+                return sum
+                    + (firstActive ? el.points : -(el.penalty ?? 0))
+                    + (secondActive ? el.points : -(el.penalty ?? 0));
+            }
+
             const isActive = !!raw;
 
             return sum + (isActive ? el.points : -(el.penalty ?? 0));
@@ -74,6 +97,38 @@ export default function BaseElementsInput({ elements, teamId, values = {}, onCha
     const quantityEls = elements.filter((el) => el.input_type === 'quantity');
 
     const renderElement = (el) => {
+        if (needsDualComodinEntry(el)) {
+            return (
+                <div key={el.id} className="space-y-1">
+                    {[1, 2].map((slotIndex) => {
+                        const slotKey = getSlotKey(el.id, slotIndex);
+                        const inputId = `team-${teamId}-el-${slotKey}`;
+                        const isAmended = amendedElementIds.includes(el.id);
+
+                        return (
+                            <div key={slotKey} className="flex items-center gap-3">
+                                <Checkbox
+                                    checked={!!values[slotKey]}
+                                    className={isAmended ? 'border-orange-400 text-orange-500 focus:ring-orange-400' : ''}
+                                    disabled={readOnly}
+                                    id={inputId}
+                                    onChange={readOnly ? undefined : (e) => onChange(el.id, e.target.checked, slotIndex)}
+                                />
+                                <InputLabel
+                                    className="flex-1 cursor-pointer select-none"
+                                    htmlFor={inputId}
+                                    value={`${el.label} ${slotIndex}`}
+                                />
+                                <span className="shrink-0 text-xs text-slate-400">
+                                    {el.points === 0 ? 'VOID' : `${el.points.toLocaleString()} pts`}
+                                </span>
+                            </div>
+                        );
+                    })}
+                </div>
+            );
+        }
+
         const inputId = `team-${teamId}-el-${el.id}`;
         const isBoolean = el.input_type === 'boolean';
         const isAmended = amendedElementIds.includes(el.id);

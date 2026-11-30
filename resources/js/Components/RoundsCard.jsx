@@ -27,6 +27,10 @@ import useWinnerSound from '@/hooks/useWinnerSound';
 
 export default function RoundsCard({ selectedGame, initialTeams = [], initialRounds = [], initialHasMoreRounds = false, initialTotalRounds = 0, onRoundRecorded, isFetching = false, hasTwoTeams = false, hasCutter = true, roundRoles = [] }) {
     const [teams, setTeams] = useState(initialTeams);
+    const playerCount = teams.reduce(
+        (count, team) => count + (Array.isArray(team.players) ? team.players.length : 0),
+        0,
+    );
     const [rounds, setRounds] = useState(initialRounds);
     const [hasMoreRounds, setHasMoreRounds] = useState(initialHasMoreRounds);
     const [isLoadingMoreRounds, setIsLoadingMoreRounds] = useState(false);
@@ -195,10 +199,21 @@ export default function RoundsCard({ selectedGame, initialTeams = [], initialRou
             teamList.map((t) => [
                 t.id,
                 Object.fromEntries(
-                    elementList.map((el) => [
-                        el.id,
-                        el.input_type === 'boolean' ? false : 0,
-                    ]),
+                    elementList.flatMap((el) => {
+                        const entries = [[el.id, el.input_type === 'boolean' ? false : 0]];
+                        const isComodin = el.name === 'clean_comodin_canastra'
+                            || el.name === 'dirty_comodin_canastra';
+                        const teamPlayerCount = teamList.reduce(
+                            (count, team) => count + (Array.isArray(team.players) ? team.players.length : 0),
+                            0,
+                        );
+
+                        if (isComodin && el.input_type === 'boolean' && teamPlayerCount > 4) {
+                            entries.push([`${el.id}:2`, false]);
+                        }
+
+                        return entries;
+                    }),
                 ),
             ]),
         );
@@ -518,8 +533,9 @@ export default function RoundsCard({ selectedGame, initialTeams = [], initialRou
     // eslint-disable-next-line react-hooks/exhaustive-deps -- selectedGame?.user_role is stable for the lifetime of a selected game; setIsCreatorLive is a stable setter
     }, [selectedGame?.id]);
 
-    const handleElementChange = (teamId, elementId, value) => {
+    const handleElementChange = (teamId, elementId, value, slotIndex = 1) => {
         const el = elements.find((e) => e.id === elementId);
+        const slotKey = slotIndex > 1 ? `${elementId}:2` : elementId;
 
         // If the user is trying to check the Round Closure box, validate that
         // both Burako and at least one canastra are present for this team.
@@ -531,6 +547,13 @@ export default function RoundsCard({ selectedGame, initialTeams = [], initialRou
 
             const hasBurako = burakoEl ? !!teamVals[burakoEl.id] : false;
             const hasCanastra = canastraEls.some((ce) => {
+                if (
+                    ce.input_type === 'boolean'
+                    && (ce.name === 'clean_comodin_canastra' || ce.name === 'dirty_comodin_canastra')
+                    && playerCount > 4
+                ) {
+                    return !!teamVals[ce.id] || !!teamVals[`${ce.id}:2`];
+                }
                 const val = teamVals[ce.id];
                 if (ce.input_type === 'boolean') return !!val;
                 return (parseInt(val, 10) || 0) > 0;
@@ -558,7 +581,7 @@ export default function RoundsCard({ selectedGame, initialTeams = [], initialRou
         const prevBase = baseInputs || {};
         const nextBase = {
             ...prevBase,
-            [teamId]: { ...prevBase[teamId], [elementId]: value },
+            [teamId]: { ...prevBase[teamId], [slotKey]: value },
         };
 
         // When a mutually-exclusive boolean is checked, uncheck it for all other teams.
@@ -585,6 +608,13 @@ export default function RoundsCard({ selectedGame, initialTeams = [], initialRou
 
                 const hasBurako = burakoEl ? !!teamVals[burakoEl.id] : false;
                 const hasCanastra = canastraEls.some((ce) => {
+                    if (
+                        ce.input_type === 'boolean'
+                        && (ce.name === 'clean_comodin_canastra' || ce.name === 'dirty_comodin_canastra')
+                        && playerCount > 4
+                    ) {
+                        return !!teamVals[ce.id] || !!teamVals[`${ce.id}:2`];
+                    }
                     const val = teamVals[ce.id];
                     if (ce.input_type === 'boolean') return !!val;
                     return (parseInt(val, 10) || 0) > 0;
@@ -654,6 +684,17 @@ export default function RoundsCard({ selectedGame, initialTeams = [], initialRou
             const val = baseInputs[teamId]?.[el.id];
 
             if (el.input_type === 'boolean') {
+                if (
+                    playerCount > 4
+                    && (el.name === 'clean_comodin_canastra' || el.name === 'dirty_comodin_canastra')
+                ) {
+                    const secondVal = baseInputs[teamId]?.[`${el.id}:2`];
+
+                    return sum
+                        + (!!val ? el.points : -(el.penalty ?? 0))
+                        + (!!secondVal ? el.points : -(el.penalty ?? 0));
+                }
+
                 const isActive = !!val;
 
                 return sum + (isActive ? el.points : -(el.penalty ?? 0));
@@ -669,6 +710,15 @@ export default function RoundsCard({ selectedGame, initialTeams = [], initialRou
         const canastrasAllZero = elements
             .filter((el) => el.name.includes('canastra') && !el.score_override)
             .every((el) => {
+                if (
+                    el.input_type === 'boolean'
+                    && playerCount > 4
+                    && (el.name === 'clean_comodin_canastra' || el.name === 'dirty_comodin_canastra')
+                ) {
+                    return !baseInputs[teamId]?.[el.id]
+                        && !baseInputs[teamId]?.[`${el.id}:2`];
+                }
+
                 const val = baseInputs[teamId]?.[el.id];
 
                 return el.input_type === 'boolean' ? !val : (parseInt(val, 10) || 0) === 0;
@@ -1114,6 +1164,7 @@ export default function RoundsCard({ selectedGame, initialTeams = [], initialRou
                             getAccruedScore={getAccruedScore}
                             onToggleCircle={toggleCircle}
                             isCreatorLive={isCreatorLive}
+                            playerCount={playerCount}
                             targetPoints={selectedGame?.target_points ?? null}
                         />
                     ) : (
@@ -1373,17 +1424,19 @@ export default function RoundsCard({ selectedGame, initialTeams = [], initialRou
                                                                 v,
                                                             ]),
                                                     )}
-                                                    onChange={(elId, val) =>
+                                                    onChange={(elId, val, slotIndex) =>
                                                         handleElementChange(
                                                             team.id,
                                                             elId,
                                                             val,
+                                                            slotIndex,
                                                         )
                                                     }
                                                     onCardsChange={(field, val) =>
                                                         handleCardChange(team.id, field, val)
                                                     }
                                                     onEditingStart={handleEditingStart}
+                                                    playerCount={playerCount}
                                                     showBaseElements
                                                     teamId={team.id}
                                                     values={baseInputs[team.id] ?? {}}
