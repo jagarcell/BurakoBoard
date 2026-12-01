@@ -203,12 +203,40 @@ describe('useScoringAlerts', () => {
         vi.useFakeTimers();
         act(() => handler({ alert: { id: 1, team_id: 2, input_key: '1' } }));
         expect(oscillator.start).toHaveBeenCalledTimes(1);
-        act(() => vi.advanceTimersByTime(1200));
+        expect(result.current.alertBeat).toBe(true);
+        act(() => vi.advanceTimersByTime(200));
+        expect(result.current.alertBeat).toBe(false);
+        act(() => vi.advanceTimersByTime(1000));
         expect(oscillator.start).toHaveBeenCalledTimes(2);
+        expect(result.current.alertBeat).toBe(true);
         await act(() => result.current.acknowledge(2, '1'));
+        expect(result.current.alertBeat).toBe(false);
         act(() => vi.advanceTimersByTime(2400));
         expect(oscillator.start).toHaveBeenCalledTimes(2);
         unmount();
         vi.useRealTimers();
+    });
+
+    it('pulses for host alerts even before audio is enabled and stops when cleared', async () => {
+        const { result } = renderHook(() => useScoringAlerts(5, true, 1));
+        await waitFor(() => expect(api.get).toHaveBeenCalled());
+        vi.useFakeTimers();
+        act(() => handler({ alert: { id: 1, team_id: 2, input_key: '1' } }));
+        expect(result.current.alertBeat).toBe(true);
+        act(() => vi.advanceTimersByTime(200));
+        expect(result.current.alertBeat).toBe(false);
+        act(() => vi.advanceTimersByTime(1000));
+        expect(result.current.alertBeat).toBe(true);
+        act(() => handler({ removed_ids: [1] }));
+        expect(result.current.alertBeat).toBe(false);
+        act(() => vi.advanceTimersByTime(2400));
+        expect(result.current.alertBeat).toBe(false);
+    });
+
+    it('does not pulse on the viewer dashboard', async () => {
+        const { result } = renderHook(() => useScoringAlerts(5, false, 1));
+        await waitFor(() => expect(api.get).toHaveBeenCalled());
+        act(() => handler({ alert: { id: 1, team_id: 2, input_key: '1' } }));
+        expect(result.current.alertBeat).toBe(false);
     });
 });
