@@ -8,6 +8,7 @@ export default function useScoringAlerts(gameId, isHost, roundNumber) {
     const [notice, setNotice] = useState('');
     const [soundEnabled, setSoundEnabled] = useState(false);
     const [soundError, setSoundError] = useState('');
+    const [alertBeat, setAlertBeat] = useState(false);
     const audio = useRef(null);
     const removed = useRef(new Set());
     const pending = useRef(new Set());
@@ -164,8 +165,15 @@ export default function useScoringAlerts(gameId, isHost, roundNumber) {
     }, []);
 
     useEffect(() => {
-        if (!isHost || !soundEnabled || alerts.length === 0 || !audio.current) return;
-        const buzz = () => {
+        if (!isHost || alerts.length === 0) {
+            setAlertBeat(false);
+            return;
+        }
+        let pulseTimer;
+        const beat = () => {
+            setAlertBeat(true);
+            pulseTimer = setTimeout(() => setAlertBeat(false), 200);
+            if (!soundEnabled) return;
             const ctx = audio.current;
             try {
                 if (!ctx || ctx.state !== 'running') throw new Error('Audio interrupted');
@@ -183,9 +191,12 @@ export default function useScoringAlerts(gameId, isHost, roundNumber) {
                 setSoundError('Alert sound was interrupted. Interact with the page to retry.');
             }
         };
-        buzz();
-        const timer = setInterval(buzz, 1200);
-        return () => clearInterval(timer);
+        beat();
+        const timer = setInterval(beat, 1200);
+        return () => {
+            clearInterval(timer);
+            clearTimeout(pulseTimer);
+        };
     }, [alerts.length, isHost, soundEnabled]);
 
     useEffect(() => () => {
@@ -194,5 +205,5 @@ export default function useScoringAlerts(gameId, isHost, roundNumber) {
         context?.close().catch((error) => console.error('Could not close scoring alert audio', error));
     }, []);
 
-    return { alerts, error: error || (isHost ? soundError : ''), notice, requestAlert, acknowledge };
+    return { alerts, alertBeat, error: error || (isHost ? soundError : ''), notice, requestAlert, acknowledge };
 }

@@ -6,6 +6,7 @@ import RoundsCard from '@/Components/RoundsCard';
 
 const scoringAlertState = vi.hoisted(() => ({
     alerts: [],
+    alertBeat: false,
     error: '',
     requestAlert: vi.fn(),
     acknowledge: vi.fn(),
@@ -76,6 +77,7 @@ describe('RoundsCard', () => {
         mockPlayWinnerSound.mockReset();
         mockUnlockWinnerSound.mockReset();
         scoringAlertState.alerts = [];
+        scoringAlertState.alertBeat = false;
         scoringAlertState.error = '';
         // Each test gets a working base-elements GET response so the form renders
         api.get.mockResolvedValue(elementsResponse);
@@ -89,6 +91,46 @@ describe('RoundsCard', () => {
         expect(screen.getByRole('button', { name: 'Record Round' })).toBeDisabled();
         fireEvent.click(checkbox);
         expect(scoringAlertState.acknowledge).toHaveBeenCalledWith(10, '1');
+    });
+
+    it('glows only affected team cards and mobile tabs on the alert beat', async () => {
+        scoringAlertState.alerts = [{ id: 8, team_id: 10, input_key: '1' }];
+        scoringAlertState.alertBeat = true;
+        const { rerender } = render(<RoundsCard initialTeams={[teamA, teamB]} initialRounds={[]} selectedGame={selectedGame} />);
+        await screen.findAllByLabelText('Burako');
+
+        const alphaCard = screen.getByTestId('team-scoring-card-10');
+        const betaCard = screen.getByTestId('team-scoring-card-11');
+        const alphaTab = screen.getByRole('button', { name: 'Show Team Alpha score inputs' });
+        const betaTab = screen.getByRole('button', { name: 'Show Team Beta score inputs' });
+        const glow = 'shadow-[0_0_14px_3px_rgba(220,38,38,0.65)]';
+        expect(alphaCard).toHaveClass('border-red-600', glow);
+        expect(alphaTab).toHaveClass('border-red-600', glow);
+        expect(betaCard).not.toHaveClass('border-red-600');
+        expect(betaCard).not.toHaveClass(glow);
+        expect(betaTab).not.toHaveClass('border-red-600');
+        expect(betaTab).not.toHaveClass(glow);
+
+        scoringAlertState.alertBeat = false;
+        rerender(<RoundsCard initialTeams={[teamA, teamB]} initialRounds={[]} selectedGame={selectedGame} />);
+        expect(alphaCard).toHaveClass('border-red-600');
+        expect(alphaCard).not.toHaveClass(glow);
+        expect(alphaTab).not.toHaveClass(glow);
+
+        scoringAlertState.alerts = [{ id: 9, team_id: 11, input_key: '1' }];
+        scoringAlertState.alertBeat = true;
+        rerender(<RoundsCard initialTeams={[teamA, teamB]} initialRounds={[]} selectedGame={selectedGame} />);
+        expect(alphaCard).not.toHaveClass('border-red-600');
+        expect(alphaTab).not.toHaveClass('border-red-600');
+        expect(betaCard).toHaveClass('border-red-600', glow);
+        expect(betaTab).toHaveClass('border-red-600', glow);
+
+        scoringAlertState.alerts = [];
+        rerender(<RoundsCard initialTeams={[teamA, teamB]} initialRounds={[]} selectedGame={selectedGame} />);
+        expect(betaCard).not.toHaveClass('border-red-600');
+        expect(betaCard).not.toHaveClass(glow);
+        expect(betaTab).not.toHaveClass('border-red-600');
+        expect(betaTab).not.toHaveClass(glow);
     });
 
     it('does not display a sound activation button', async () => {
