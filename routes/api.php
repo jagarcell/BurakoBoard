@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\CardWeightController;
 use App\Http\Controllers\Api\V1\GameController;
 use App\Http\Controllers\Api\V1\RoundController;
 use App\Http\Controllers\Api\V1\RoundDraftController;
+use App\Http\Controllers\Api\V1\ScoringAlertController;
 use App\Http\Controllers\Api\V1\TeamController;
 use App\Http\Controllers\Api\V1\TeamPlayerController;
 use App\Http\Controllers\Api\V1\UserController;
@@ -56,6 +57,9 @@ Route::prefix('v1')->group(function () {
         Route::patch('/games/{gameId}/rounds/{roundNumber}', [RoundController::class, 'amend']);
         Route::put('/games/{gameId}/round-draft', [RoundDraftController::class, 'upsert']);
         Route::delete('/games/{gameId}/round-draft', [RoundDraftController::class, 'destroy']);
+        Route::get('/games/{gameId}/scoring-alerts', [ScoringAlertController::class, 'index']);
+        Route::post('/games/{gameId}/scoring-alerts', [ScoringAlertController::class, 'store']);
+        Route::post('/games/{gameId}/scoring-alerts/acknowledge', [ScoringAlertController::class, 'acknowledge']);
 
         Route::get('/invitations', [GameController::class, 'pendingInvitations']);
         Route::get('/games/{gameId}/invitable-users', [UserController::class, 'indexInvitable']);

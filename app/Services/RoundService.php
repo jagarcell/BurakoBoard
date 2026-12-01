@@ -9,6 +9,7 @@ use App\Repositories\GameRepository;
 use App\Repositories\RoundDraftRepository;
 use App\Repositories\RoundRepository;
 use App\Repositories\SeatRepository;
+use App\Repositories\ScoringAlertRepository;
 use App\Repositories\TeamRepository;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Collection;
@@ -26,6 +27,7 @@ class RoundService
      * @param  \App\Repositories\RoundRepository      $roundRepository      Handles Round and RoundScore creation.
      * @param  \App\Repositories\RoundDraftRepository $roundDraftRepository Needed to archive active draft after round commit.
      * @param  \App\Repositories\SeatRepository       $seatRepository       Needed for seated-player lookup in setInitialShuffler.
+     * @param  \App\Repositories\ScoringAlertRepository $scoringAlertRepository Outstanding scoring alerts.
      * @return void
      * Logic: inject only the repositories required for round-recording concerns owned by this service.
      */
@@ -35,6 +37,7 @@ class RoundService
         private readonly RoundRepository $roundRepository,
         private readonly RoundDraftRepository $roundDraftRepository,
         private readonly SeatRepository $seatRepository,
+        private readonly ScoringAlertRepository $scoringAlertRepository,
     ) {
     }
 
@@ -136,6 +139,7 @@ class RoundService
      * Logic: validate full team coverage, persist round and per-team points in a transaction,
      *   update totals, close game on winner, then archive the active draft under the committed
      *   round number so it can later be retrieved as a read-only scoring breakdown.
+     *   Outstanding scoring alerts block recording under a shared game lock.
      */
     public function recordRound(int $gameId, array $payload): array
     {
@@ -167,7 +171,14 @@ class RoundService
         $committedRoundNumber = 0;
 
         try {
-            DB::transaction(function () use ($game, $gameId, $scores, &$committedRoundNumber): void {
+            DB::transaction(function () use ($gameId, $scores, &$committedRoundNumber): void {
+                $game = $this->gameRepository->lockGameOrFail($gameId);
+                if ($game->status !== GameStatus::InProgress) {
+                    throw ValidationException::withMessages(['game' => 'Cannot record rounds for a finished game.']);
+                }
+                if ($this->scoringAlertRepository->hasOutstanding($gameId)) {
+                    throw ValidationException::withMessages(['round' => 'Acknowledge all scoring alerts before recording the round.']);
+                }
                 $roundNumber = $this->roundRepository->getNextRoundNumber($gameId);
                 $round       = $this->roundRepository->createRound($gameId, $roundNumber);
                 $committedRoundNumber = $roundNumber;

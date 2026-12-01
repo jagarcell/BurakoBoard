@@ -9,6 +9,7 @@ use App\Repositories\GameRepository;
 use App\Repositories\RoundDraftRepository;
 use App\Repositories\RoundRepository;
 use App\Repositories\SeatRepository;
+use App\Repositories\ScoringAlertRepository;
 use App\Repositories\TeamRepository;
 use App\Services\RoundService;
 use App\Models\Round;
@@ -26,6 +27,7 @@ class RoundServiceTest extends TestCase
     private RoundRepository&MockInterface $roundRepository;
     private RoundDraftRepository&MockInterface $roundDraftRepository;
     private SeatRepository&MockInterface $seatRepository;
+    private ScoringAlertRepository&MockInterface $scoringAlertRepository;
     private RoundService $service;
 
     protected function setUp(): void
@@ -37,6 +39,7 @@ class RoundServiceTest extends TestCase
         $this->roundRepository      = Mockery::mock(RoundRepository::class);
         $this->roundDraftRepository = Mockery::mock(RoundDraftRepository::class);
         $this->seatRepository       = Mockery::mock(SeatRepository::class);
+        $this->scoringAlertRepository = Mockery::mock(ScoringAlertRepository::class);
 
         $this->service = new RoundService(
             $this->gameRepository,
@@ -44,6 +47,7 @@ class RoundServiceTest extends TestCase
             $this->roundRepository,
             $this->roundDraftRepository,
             $this->seatRepository,
+            $this->scoringAlertRepository,
         );
     }
 
@@ -382,6 +386,9 @@ class RoundServiceTest extends TestCase
             ->with(1)
             ->andReturn($game);
 
+        $this->gameRepository->shouldReceive('lockGameOrFail')->once()->with(1)->andReturn($game);
+        $this->scoringAlertRepository->shouldReceive('hasOutstanding')->once()->with(1)->andReturn(false);
+
         $this->teamRepository->shouldReceive('getTeamsForGame')
             ->once()
             ->with(1)
@@ -459,6 +466,27 @@ class RoundServiceTest extends TestCase
         $this->assertArrayHasKey('teams', $result);
     }
 
+    /**
+     * Prevent recording when an alert is still outstanding.
+     *
+     * @return void
+     * Logic: check the alert repository while holding the game lock before creating a round.
+     */
+    public function test_record_round_rejects_outstanding_scoring_alerts(): void
+    {
+        $game = new Game(['status' => GameStatus::InProgress, 'target_points' => 2000]);
+        $this->gameRepository->shouldReceive('findGameOrFail')->once()->with(1)->andReturn($game);
+        $this->teamRepository->shouldReceive('getTeamsForGame')->once()->with(1)->andReturn(collect([['id' => 1], ['id' => 2]]));
+        $this->gameRepository->shouldReceive('lockGameOrFail')->once()->with(1)->andReturn($game);
+        $this->scoringAlertRepository->shouldReceive('hasOutstanding')->once()->with(1)->andReturn(true);
+        DB::shouldReceive('transaction')->once()->andReturnUsing(fn ($callback) => $callback());
+        $this->expectException(ValidationException::class);
+        $this->service->recordRound(1, ['scores' => [
+            ['team_id' => 1, 'points' => 0],
+            ['team_id' => 2, 'points' => 0],
+        ]]);
+    }
+
     public function test_record_round_increments_round_counter_when_no_winner(): void
     {
         $game                = new Game();
@@ -489,6 +517,9 @@ class RoundServiceTest extends TestCase
             ->once()
             ->with(1)
             ->andReturn($game);
+
+        $this->gameRepository->shouldReceive('lockGameOrFail')->once()->with(1)->andReturn($game);
+        $this->scoringAlertRepository->shouldReceive('hasOutstanding')->once()->with(1)->andReturn(false);
 
         $this->teamRepository->shouldReceive('getTeamsForGame')
             ->once()
