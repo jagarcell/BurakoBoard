@@ -32,6 +32,8 @@ The scoring form is driven by a configurable **base-elements** catalogue (seeded
 ### Real-Time Collaboration
 All game-state mutations broadcast Laravel events over **Laravel Reverb** (WebSocket server) and **Pusher JS** on the client. The frontend subscribes to game and round-draft channels so scoreboards, team lists, and drafts stay in sync without polling.
 
+Viewers can double-click or double-tap an active-round scoring input to request the host's attention. Alerts persist across reconnections; the host taps each red-outlined input to acknowledge it before recording the round. A click, tap, or key press activates the repeating alert sound; browser permissions and device volume affect playback. Alerts are shown when the host opens the game, not as background push notifications.
+
 ### Voice Aliases
 Each user can register custom voice aliases — a display alias paired with a keyword — to enable voice-command-driven score entry directly from the game board.
 

@@ -46,6 +46,9 @@ export default function ViewerRoundPanel({
     isCreatorLive = false,
     playerCount = 0,
     targetPoints = null,
+    onRequestAlert,
+    alertError,
+    alertNotice,
 }) {
     // Active team tab for mobile (stacked) layout — only one team's panel is shown at a time.
     const [activeTeamTab, setActiveTeamTab] = useState(teams[0]?.id ?? null);
@@ -86,6 +89,8 @@ export default function ViewerRoundPanel({
                         Live
                     </span>
                 </div>
+                {alertError && <p role="alert" className="mb-3 text-sm text-red-700">{alertError}</p>}
+                {alertNotice && <p role="status" className="mb-3 text-sm text-emerald-700">{alertNotice}</p>}
             </div>
 
             {(activeCircleRound === nextRound || closingCircleRound === nextRound) && (
@@ -252,6 +257,7 @@ export default function ViewerRoundPanel({
                                             teamId={team.id}
                                             values={baseInputs[team.id] ?? {}}
                                             playerCount={playerCount}
+                                            onRequestAlert={(key) => onRequestAlert?.(team.id, key)}
                                         />
                                     )}
                                 </div>
