@@ -1015,6 +1015,7 @@ export default function RoundsCard({ selectedGame, initialTeams = EMPTY_TEAMS, i
     const nextRound = Math.max(0, ...rounds.map((round) => round.round_number ?? 0)) + 1;
     const {
         alerts: scoringAlerts,
+        alertBeat: scoringAlertBeat,
         error: scoringAlertError,
         notice: scoringAlertNotice,
         requestAlert: requestScoringAlert,
@@ -1323,11 +1324,13 @@ export default function RoundsCard({ selectedGame, initialTeams = EMPTY_TEAMS, i
                                                 key={team.id}
                                                 aria-pressed={isActive}
                                                 aria-label={`Show ${team.name} score inputs`}
-                                                className={`rounded-2xl border p-3 text-left transition-all ${
+                                                className={`rounded-2xl border p-3 text-left transition-all duration-100 motion-reduce:transition-none ${
                                                     isActive
-                                                        ? 'border-indigo-400 bg-indigo-50 ring-2 ring-indigo-300'
-                                                        : 'border-slate-100 bg-slate-50/60 hover:border-slate-300'
-                                                }`}
+                                                        ? 'bg-indigo-50 ring-2 ring-indigo-300'
+                                                        : 'bg-slate-50/60'
+                                                } ${hasAlerts
+                                                    ? `border-red-600 motion-reduce:shadow-[0_0_14px_3px_rgba(220,38,38,0.65)] ${scoringAlertBeat ? 'shadow-[0_0_14px_3px_rgba(220,38,38,0.65)]' : ''}`
+                                                    : isActive ? 'border-indigo-400' : 'border-slate-100 hover:border-slate-300'}`}
                                                 onClick={() => setActiveTeamTab(team.id)}
                                                 type="button"
                                             >
@@ -1372,7 +1375,12 @@ export default function RoundsCard({ selectedGame, initialTeams = EMPTY_TEAMS, i
                                     {teams.map((team) => (
                                         <div
                                             key={team.id}
-                                            className={`rounded-2xl border border-slate-100 bg-slate-50/60 p-4 ${activeTeamTab !== team.id ? 'hidden sm:block' : ''}`}
+                                            data-testid={`team-scoring-card-${team.id}`}
+                                            className={`rounded-2xl border bg-slate-50/60 p-4 transition-shadow duration-100 motion-reduce:transition-none ${activeTeamTab !== team.id ? 'hidden sm:block' : ''} ${
+                                                scoringAlerts.some((alert) => alert.team_id === team.id)
+                                                    ? `border-red-600 motion-reduce:shadow-[0_0_14px_3px_rgba(220,38,38,0.65)] ${scoringAlertBeat ? 'shadow-[0_0_14px_3px_rgba(220,38,38,0.65)]' : ''}`
+                                                    : 'border-slate-100'
+                                            }`}
                                         >
                                             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                                                 <p className="text-sm font-semibold text-slate-700">
