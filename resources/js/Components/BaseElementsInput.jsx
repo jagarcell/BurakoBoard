@@ -1,4 +1,4 @@
-import { useState, lazy, Suspense } from 'react';
+import { useState, useRef, lazy, Suspense } from 'react';
 import Checkbox from '@/Components/Checkbox';
 import InputError from '@/Components/InputError';
 import InputLabel from '@/Components/InputLabel';
@@ -32,8 +32,61 @@ const CardPointsScanner = lazy(() => import('@/Components/CardPointsScanner'));
  * quantity = 0), the points slot displays the penalty as a negative score (e.g. −100 pts) in
  * rose/red text, giving the user a visual cue that a deduction will be applied.
  */
-export default function BaseElementsInput({ elements, teamId, values = {}, onChange, errors = {}, cardsInHand = 0, cardsOnTable = 0, onCardsChange, cardErrors = {}, readOnly = false, showBaseElements = true, amendedElementIds = [], amendedCardFields = {}, showCardScanner = true, onEditingStart, playerCount = 0 }) {
+export default function BaseElementsInput({ elements, teamId, values = {}, onChange, errors = {}, cardsInHand = 0, cardsOnTable = 0, onCardsChange, cardErrors = {}, readOnly = false, showBaseElements = true, amendedElementIds = [], amendedCardFields = {}, showCardScanner = true, onEditingStart, playerCount = 0, alertKeys = [], onRequestAlert, onAcknowledgeAlert }) {
     const [scannerTarget, setScannerTarget] = useState(null);
+    const lastTap = useRef(null);
+    const lastTouch = useRef(0);
+    const touchStart = useRef(null);
+    const alertControl = (key, control) => {
+        const marked = alertKeys.includes(String(key));
+        return (
+            <div
+                className={`inline-flex ${marked ? 'outline outline-2 outline-red-600 outline-offset-2' : ''} ${readOnly && onRequestAlert ? '[&_input]:pointer-events-none [&_button]:pointer-events-none' : ''}`}
+                role={onRequestAlert ? 'button' : undefined}
+                tabIndex={onRequestAlert ? 0 : undefined}
+                aria-label={onRequestAlert ? `Alert host about scoring input ${key}` : undefined}
+                onKeyDown={onRequestAlert ? (event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        onRequestAlert(String(key));
+                    }
+                } : undefined}
+                onClickCapture={marked && onAcknowledgeAlert ? () => onAcknowledgeAlert(String(key)) : undefined}
+                onDoubleClick={onRequestAlert ? () => {
+                    if (Date.now() - lastTouch.current > 700) onRequestAlert(String(key));
+                } : undefined}
+                onPointerDown={onRequestAlert ? (event) => {
+                    if (event.pointerType === 'touch') {
+                        touchStart.current = { x: event.clientX, y: event.clientY, time: Date.now() };
+                    }
+                } : undefined}
+                onPointerUp={onRequestAlert ? (event) => {
+                    if (event.pointerType !== 'touch') return;
+                    const now = Date.now();
+                    lastTouch.current = now;
+                    const start = touchStart.current;
+                    touchStart.current = null;
+                    if (!start || now - start.time > 400 || Math.hypot(event.clientX - start.x, event.clientY - start.y) >= 30) {
+                        lastTap.current = null;
+                        return;
+                    }
+                    if (lastTap.current?.key === String(key) && now - lastTap.current.time < 400 &&
+                        Math.hypot(event.clientX - lastTap.current.x, event.clientY - lastTap.current.y) < 30) {
+                        lastTap.current = null;
+                        onRequestAlert(String(key));
+                    } else {
+                        lastTap.current = { key: String(key), time: now, x: event.clientX, y: event.clientY };
+                    }
+                } : undefined}
+                onPointerCancel={onRequestAlert ? () => {
+                    touchStart.current = null;
+                    lastTap.current = null;
+                } : undefined}
+            >
+                {control}
+            </div>
+        );
+    };
     const dualComodinNames = new Set(['clean_comodin_canastra', 'dirty_comodin_canastra']);
     const needsDualComodinEntry = (el) =>
         playerCount > 4 && el.input_type === 'boolean' && dualComodinNames.has(el.name);
@@ -107,13 +160,13 @@ export default function BaseElementsInput({ elements, teamId, values = {}, onCha
 
                         return (
                             <div key={slotKey} className="flex items-center gap-3">
-                                <Checkbox
+                                {alertControl(slotKey, <Checkbox
                                     checked={!!values[slotKey]}
                                     className={isAmended ? 'border-orange-400 text-orange-500 focus:ring-orange-400' : ''}
                                     disabled={readOnly}
                                     id={inputId}
                                     onChange={readOnly ? undefined : (e) => onChange(el.id, e.target.checked, slotIndex)}
-                                />
+                                />)}
                                 <InputLabel
                                     className="flex-1 cursor-pointer select-none"
                                     htmlFor={inputId}
@@ -144,15 +197,15 @@ export default function BaseElementsInput({ elements, teamId, values = {}, onCha
             <div key={el.id} className="space-y-0.5">
                 <div className="flex items-center gap-3">
                     {isBoolean ? (
-                        <Checkbox
+                        alertControl(el.id, <Checkbox
                             checked={!!values[el.id]}
                             className={isAmended ? 'border-orange-400 text-orange-500 focus:ring-orange-400' : ''}
                             disabled={readOnly}
                             id={inputId}
                             onChange={readOnly ? undefined : (e) => onChange(el.id, e.target.checked)}
-                        />
+                        />)
                     ) : (
-                        <NumericStepper
+                        alertControl(el.id, <NumericStepper
                             disabled={readOnly}
                             id={inputId}
                             onChange={(val) => onChange(el.id, val)}
@@ -160,7 +213,7 @@ export default function BaseElementsInput({ elements, teamId, values = {}, onCha
                             readOnly={readOnly}
                             value={values[el.id] ?? 0}
                             variant={isAmended ? 'amber' : 'default'}
-                        />
+                        />)
                     )}
 
                     <InputLabel
@@ -206,7 +259,7 @@ export default function BaseElementsInput({ elements, teamId, values = {}, onCha
             {showBaseElements && <div className="mt-1 space-y-2 border-t border-dashed border-slate-200 pt-2">
                 <div className="space-y-0.5">
                     <div className="flex items-center gap-3">
-                        <NumericStepper
+                        {alertControl('cardsInHand', <NumericStepper
                             disabled={readOnly}
                             id={`team-${teamId}-cards-in-hand`}
                             onChange={(val) => onCardsChange?.('cardsInHand', val)}
@@ -214,7 +267,7 @@ export default function BaseElementsInput({ elements, teamId, values = {}, onCha
                             readOnly={readOnly}
                             value={cardsInHand}
                             variant={amendedCardFields.cardsInHand ? 'amber' : 'rose'}
-                        />
+                        />)}
                         <InputLabel
                             className="flex-1 cursor-pointer select-none"
                             htmlFor={`team-${teamId}-cards-in-hand`}
@@ -239,7 +292,7 @@ export default function BaseElementsInput({ elements, teamId, values = {}, onCha
 
                 <div className="space-y-0.5">
                     <div className="flex items-center gap-3">
-                        <NumericStepper
+                        {alertControl('cardsOnTable', <NumericStepper
                             disabled={readOnly}
                             id={`team-${teamId}-cards-on-table`}
                             onChange={(val) => onCardsChange?.('cardsOnTable', val)}
@@ -247,7 +300,7 @@ export default function BaseElementsInput({ elements, teamId, values = {}, onCha
                             readOnly={readOnly}
                             value={cardsOnTable}
                             variant={amendedCardFields.cardsOnTable ? 'amber' : (cardsOnTableNegative ? 'rose' : 'emerald')}
-                        />
+                        />)}
                         <InputLabel
                             className="flex-1 cursor-pointer select-none"
                             htmlFor={`team-${teamId}-cards-on-table`}

@@ -200,6 +200,18 @@ class GameRepository
     }
 
     /**
+     * Lock a game while coordinating changes to its current round.
+     *
+     * @param  int  $gameId  The game identifier.
+     * @return \App\Models\Game The locked game.
+     * Logic: lock the parent row inside a transaction so round commits and alerts serialize.
+     */
+    public function lockGameOrFail(int $gameId): Game
+    {
+        return Game::query()->whereKey($gameId)->lockForUpdate()->firstOrFail();
+    }
+
+    /**
      * Check whether a user holds the creator role for a given game.
      *
      * @param  int  $gameId  Identifier of the game.

@@ -51,6 +51,11 @@ describe('ViewerRoundPanel', () => {
         expect(screen.getByText(/round 3/i)).toBeInTheDocument();
     });
 
+    it('does not display the alert gesture instruction', () => {
+        render(<ViewerRoundPanel {...baseProps} />);
+        expect(screen.queryByText('Double-click or double-tap an input to alert the host.')).not.toBeInTheDocument();
+    });
+
     it('shows the "Live" badge when isCreatorLive is true', () => {
         render(<ViewerRoundPanel {...baseProps} isCreatorLive />);
         const badge = screen.getByLabelText('Receiving live score updates');

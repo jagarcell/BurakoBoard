@@ -24,8 +24,12 @@ import PrimaryButton from '@/Components/PrimaryButton';
 import Modal from '@/Components/Modal';
 import SecondaryButton from '@/Components/SecondaryButton';
 import useWinnerSound from '@/hooks/useWinnerSound';
+import useScoringAlerts from '@/hooks/useScoringAlerts';
 
-export default function RoundsCard({ selectedGame, initialTeams = [], initialRounds = [], initialHasMoreRounds = false, initialTotalRounds = 0, onRoundRecorded, isFetching = false, hasTwoTeams = false, hasCutter = true, roundRoles = [] }) {
+const EMPTY_ROUNDS = [];
+const EMPTY_TEAMS = [];
+
+export default function RoundsCard({ selectedGame, initialTeams = EMPTY_TEAMS, initialRounds = EMPTY_ROUNDS, initialHasMoreRounds = false, initialTotalRounds = 0, onRoundRecorded, isFetching = false, hasTwoTeams = false, hasCutter = true, roundRoles = [] }) {
     const [teams, setTeams] = useState(initialTeams);
     const playerCount = teams.reduce(
         (count, team) => count + (Array.isArray(team.players) ? team.players.length : 0),
@@ -1008,7 +1012,14 @@ export default function RoundsCard({ selectedGame, initialTeams = [], initialRou
         }
     };
 
-    const nextRound = rounds.length + 1;
+    const nextRound = Math.max(0, ...rounds.map((round) => round.round_number ?? 0)) + 1;
+    const {
+        alerts: scoringAlerts,
+        error: scoringAlertError,
+        notice: scoringAlertNotice,
+        requestAlert: requestScoringAlert,
+        acknowledge: acknowledgeScoringAlert,
+    } = useScoringAlerts(selectedGame?.id, selectedGame?.user_role === 'creator', nextRound);
 
     /**
      * Load the next page of earlier rounds and prepend them to the history.
@@ -1166,6 +1177,9 @@ export default function RoundsCard({ selectedGame, initialTeams = [], initialRou
                             isCreatorLive={isCreatorLive}
                             playerCount={playerCount}
                             targetPoints={selectedGame?.target_points ?? null}
+                            onRequestAlert={requestScoringAlert}
+                            alertError={scoringAlertError}
+                            alertNotice={scoringAlertNotice}
                         />
                     ) : (
                         <div className="relative border-b border-slate-100 px-6 py-5">
@@ -1229,6 +1243,27 @@ export default function RoundsCard({ selectedGame, initialTeams = [], initialRou
                                 </button>
                                 </div>
                             </div>
+                            {scoringAlerts.length > 0 && (
+                                <div role="status" className="mb-3 text-sm text-red-700">
+                                    <p>Acknowledge every highlighted input before recording the round.</p>
+                                    {scoringAlerts.map((alert) => {
+                                        const team = teams.find((item) => item.id === alert.team_id);
+                                        const element = elements.find((item) => String(item.id) === alert.input_key.split(':')[0]);
+                                        const label = element?.label ?? (alert.input_key === 'cardsInHand' ? 'Points in Hand' : alert.input_key === 'cardsOnTable' ? 'Points on Table' : alert.input_key);
+                                        return (
+                                            <button
+                                                key={alert.id}
+                                                type="button"
+                                                className="mr-2 mt-1 rounded border border-red-300 px-2 py-1 text-xs"
+                                                onClick={() => acknowledgeScoringAlert(alert.team_id, alert.input_key)}
+                                            >
+                                                Acknowledge {team?.name ?? `Team ${alert.team_id}`} — {label}{alert.input_key.endsWith(':2') ? ' 2' : ''}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            )}
+                            <InputError className="mb-3" message={scoringAlertError} />
 
                             {/* Voice alias manager — toggled by the + button next to the mic */}
                             {showAliasManager && (
@@ -1282,6 +1317,7 @@ export default function RoundsCard({ selectedGame, initialTeams = [], initialRou
                                                 ? 'bg-slate-100 text-slate-600'
                                                 : 'bg-indigo-100 text-indigo-800';
                                         const isActive = activeTeamTab === team.id;
+                                        const hasAlerts = scoringAlerts.some((alert) => alert.team_id === team.id);
                                         return (
                                             <button
                                                 key={team.id}
@@ -1297,6 +1333,7 @@ export default function RoundsCard({ selectedGame, initialTeams = [], initialRou
                                             >
                                                 <p className="mb-1.5 text-sm font-semibold text-slate-700 truncate">
                                                     {team.name}
+                                                    {hasAlerts && <span className="ml-1 text-red-700"> • Attention</span>}
                                                 </p>
                                                 <div className="flex flex-col gap-1">
                                                     <div className="flex items-center gap-1.5">
@@ -1437,6 +1474,8 @@ export default function RoundsCard({ selectedGame, initialTeams = [], initialRou
                                                     }
                                                     onEditingStart={handleEditingStart}
                                                     playerCount={playerCount}
+                                                    alertKeys={scoringAlerts.filter((alert) => alert.team_id === team.id).map((alert) => alert.input_key)}
+                                                    onAcknowledgeAlert={(key) => acknowledgeScoringAlert(team.id, key)}
                                                     showBaseElements
                                                     teamId={team.id}
                                                     values={baseInputs[team.id] ?? {}}
@@ -1450,7 +1489,7 @@ export default function RoundsCard({ selectedGame, initialTeams = [], initialRou
 
                                 <div className="mt-4 flex justify-end">
                                     <PrimaryButton
-                                        disabled={isSaving}
+                                        disabled={isSaving || scoringAlerts.length > 0}
                                         type="submit"
                                     >
                                         {isSaving ? 'Recording…' : 'Record Round'}

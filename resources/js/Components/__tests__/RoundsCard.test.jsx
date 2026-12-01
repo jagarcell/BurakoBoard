@@ -4,6 +4,14 @@ import userEvent from '@testing-library/user-event';
 import api from '@/api/client';
 import RoundsCard from '@/Components/RoundsCard';
 
+const scoringAlertState = vi.hoisted(() => ({
+    alerts: [],
+    error: '',
+    requestAlert: vi.fn(),
+    acknowledge: vi.fn(),
+}));
+vi.mock('@/hooks/useScoringAlerts', () => ({ default: () => scoringAlertState }));
+
 vi.mock('@/api/client', () => ({
     default: {
         get: vi.fn(),
@@ -67,8 +75,26 @@ describe('RoundsCard', () => {
         vi.resetAllMocks();
         mockPlayWinnerSound.mockReset();
         mockUnlockWinnerSound.mockReset();
+        scoringAlertState.alerts = [];
+        scoringAlertState.error = '';
         // Each test gets a working base-elements GET response so the form renders
         api.get.mockResolvedValue(elementsResponse);
+    });
+
+    it('highlights host alerts and prevents recording until acknowledged', async () => {
+        scoringAlertState.alerts = [{ id: 8, team_id: 10, input_key: '1' }];
+        render(<RoundsCard initialTeams={[teamA, teamB]} initialRounds={[]} selectedGame={selectedGame} />);
+        const [checkbox] = await screen.findAllByLabelText('Burako');
+        expect(checkbox.parentElement).toHaveClass('outline-red-600');
+        expect(screen.getByRole('button', { name: 'Record Round' })).toBeDisabled();
+        fireEvent.click(checkbox);
+        expect(scoringAlertState.acknowledge).toHaveBeenCalledWith(10, '1');
+    });
+
+    it('does not display a sound activation button', async () => {
+        render(<RoundsCard initialTeams={[teamA, teamB]} initialRounds={[]} selectedGame={selectedGame} />);
+        await screen.findAllByLabelText('Burako');
+        expect(screen.queryByRole('button', { name: /alert sound/i })).not.toBeInTheDocument();
     });
 
     it('shows a placeholder when no game is selected', async () => {

@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import BaseElementsInput from '@/Components/BaseElementsInput';
 
@@ -10,6 +10,47 @@ const dirtyComodinEl = { id: 4, name: 'dirty_comodin_canastra', label: 'Dirty Co
 const elements = [booleanEl, quantityEl];
 
 describe('BaseElementsInput', () => {
+    it('sends a viewer alert for a double click without changing the score', () => {
+        const onRequestAlert = vi.fn();
+        const onChange = vi.fn();
+        render(<BaseElementsInput elements={[booleanEl]} teamId={10} readOnly onRequestAlert={onRequestAlert} onChange={onChange} />);
+        fireEvent.doubleClick(screen.getByRole('button', { name: 'Alert host about scoring input 1' }));
+        expect(onRequestAlert).toHaveBeenCalledWith('1');
+        expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('sends one viewer alert on a double tap and ignores its synthetic double click', () => {
+        const onRequestAlert = vi.fn();
+        render(<BaseElementsInput elements={[booleanEl]} teamId={10} readOnly onRequestAlert={onRequestAlert} />);
+        const target = screen.getByRole('button', { name: 'Alert host about scoring input 1' });
+        const pointer = (type) => {
+            const event = new Event(type, { bubbles: true });
+            Object.defineProperties(event, {
+                pointerType: { value: 'touch' },
+                clientX: { value: 10 },
+                clientY: { value: 10 },
+            });
+            fireEvent(target, event);
+        };
+        pointer('pointerdown');
+        pointer('pointerup');
+        pointer('pointerdown');
+        pointer('pointerup');
+        fireEvent.doubleClick(target);
+        expect(onRequestAlert).toHaveBeenCalledTimes(1);
+        expect(onRequestAlert).toHaveBeenCalledWith('1');
+    });
+
+    it('acknowledges the marked host input without marking other inputs', () => {
+        const onAcknowledgeAlert = vi.fn();
+        render(<BaseElementsInput elements={elements} teamId={10} onChange={() => {}} alertKeys={['1']} onAcknowledgeAlert={onAcknowledgeAlert} />);
+        const marked = screen.getByLabelText('Burako');
+        expect(marked.parentElement).toHaveClass('outline-red-600');
+        fireEvent.click(marked);
+        expect(onAcknowledgeAlert).toHaveBeenCalledWith('1');
+        expect(screen.getByLabelText('Clean Canastra').parentElement.parentElement).not.toHaveClass('outline-red-600');
+    });
+
     it('renders a checkbox for boolean elements', () => {
         render(
             <BaseElementsInput
