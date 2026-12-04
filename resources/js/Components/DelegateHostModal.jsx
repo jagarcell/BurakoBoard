@@ -106,10 +106,10 @@ export default function DelegateHostModal({ isOpen, onClose, gameId, onSuccess }
         <Modal maxWidth="lg" onClose={handleClose} show={isOpen}>
             <div className="space-y-4 p-6">
                 <div className="space-y-1">
-                    <h4 className="text-lg font-semibold text-slate-900">
+                    <h4 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
                         Delegate Host Role
                     </h4>
-                    <p className="text-sm text-slate-600">
+                    <p className="text-sm text-slate-600 dark:text-slate-300">
                         Select a viewer to become the new host. Your role will change to viewer once confirmed.
                     </p>
                 </div>
@@ -118,7 +118,7 @@ export default function DelegateHostModal({ isOpen, onClose, gameId, onSuccess }
                     <div className="flex items-center justify-center py-8">
                         <svg
                             aria-label="Loading viewers"
-                            className="h-6 w-6 animate-spin text-amber-500"
+                            className="h-6 w-6 animate-spin text-amber-500 dark:text-amber-300"
                             fill="none"
                             viewBox="0 0 24 24"
                         >
@@ -138,22 +138,22 @@ export default function DelegateHostModal({ isOpen, onClose, gameId, onSuccess }
                         </svg>
                     </div>
                 ) : loadError !== '' ? (
-                    <p className="py-4 text-center text-sm font-medium text-red-600">
+                    <p className="py-4 text-center text-sm font-medium text-red-600 dark:text-red-300">
                         {loadError}
                     </p>
                 ) : viewers.length === 0 ? (
-                    <p className="py-4 text-center text-sm text-slate-500">
+                    <p className="py-4 text-center text-sm text-slate-500 dark:text-slate-400">
                         No viewers are following this game yet.
                     </p>
                 ) : (
                     <ul
                         aria-label="Select a viewer to become host"
-                        className="divide-y divide-slate-100 rounded-xl border border-slate-200"
+                        className="divide-y divide-slate-100 dark:divide-slate-700 rounded-xl border border-slate-200 dark:border-slate-700"
                         role="radiogroup"
                     >
                         {viewers.map((viewer) => (
                             <li key={viewer.id}>
-                                <label className="flex cursor-pointer items-center gap-3 px-4 py-3 hover:bg-slate-50">
+                                <label className="flex cursor-pointer items-center gap-3 px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800">
                                     <input
                                         checked={selectedUserId === viewer.id}
                                         className="h-4 w-4 cursor-pointer accent-amber-500"
@@ -164,10 +164,10 @@ export default function DelegateHostModal({ isOpen, onClose, gameId, onSuccess }
                                         value={viewer.id}
                                     />
                                     <span className="flex min-w-0 flex-col">
-                                        <span className="text-sm font-medium text-slate-800">
+                                        <span className="text-sm font-medium text-slate-800 dark:text-slate-100">
                                             {viewer.name}
                                         </span>
-                                        <span className="truncate text-xs text-slate-500">
+                                        <span className="truncate text-xs text-slate-500 dark:text-slate-400">
                                             {viewer.email}
                                         </span>
                                     </span>
@@ -192,7 +192,7 @@ export default function DelegateHostModal({ isOpen, onClose, gameId, onSuccess }
                 </div>
 
                 {submitError !== '' && (
-                    <p className="text-sm font-medium text-red-600">{submitError}</p>
+                    <p className="text-sm font-medium text-red-600 dark:text-red-300">{submitError}</p>
                 )}
             </div>
         </Modal>

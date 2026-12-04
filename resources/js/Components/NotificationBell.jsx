@@ -101,7 +101,7 @@ export default function NotificationBell({
             >
                 <svg
                     aria-hidden="true"
-                    className="h-5 w-5 text-amber-500"
+                    className="h-5 w-5 text-amber-500 dark:text-amber-300"
                     fill="none"
                     stroke="currentColor"
                     strokeWidth="1.75"
@@ -122,7 +122,7 @@ export default function NotificationBell({
             {isOpen && panelRect && createPortal(
                 <div
                     aria-label="Game invitations"
-                    className="z-50 w-auto overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl"
+                    className="z-50 w-auto overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-xl"
                     role="dialog"
                     style={{
                         position: 'fixed',
@@ -130,8 +130,8 @@ export default function NotificationBell({
                         left: panelRect.left,
                     }}
                 >
-                    <div className="border-b border-slate-100 px-4 py-3">
-                        <p className="text-sm font-semibold text-slate-800">
+                    <div className="border-b border-slate-100 dark:border-slate-700 px-4 py-3">
+                        <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                             Game Invitations
                         </p>
                     </div>
@@ -140,7 +140,7 @@ export default function NotificationBell({
                         <div className="flex items-center justify-center px-4 py-6">
                             <svg
                                 aria-label="Loading invitations"
-                                className="h-5 w-5 animate-spin text-amber-500"
+                                className="h-5 w-5 animate-spin text-amber-500 dark:text-amber-300"
                                 fill="none"
                                 viewBox="0 0 24 24"
                             >
@@ -160,12 +160,12 @@ export default function NotificationBell({
                             </svg>
                         </div>
                     ) : pendingGames.length === 0 ? (
-                        <p className="px-4 py-4 text-sm text-slate-500">
+                        <p className="px-4 py-4 text-sm text-slate-500 dark:text-slate-400">
                             No pending invitations.
                         </p>
                     ) : (
                         <ul
-                            className="max-h-64 divide-y divide-slate-100 overflow-y-auto"
+                            className="max-h-64 divide-y divide-slate-100 dark:divide-slate-700 overflow-y-auto"
                             role="list"
                         >
                             {pendingGames.map((game) => {
@@ -178,7 +178,7 @@ export default function NotificationBell({
                                     >
                                         <button
                                             aria-label={`Accept invitation to ${game.name}`}
-                                            className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-medium text-emerald-700 transition hover:bg-emerald-100 focus:outline-none focus:ring-2 focus:ring-emerald-300 disabled:cursor-not-allowed disabled:opacity-60"
+                                            className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-emerald-200 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-900 px-2.5 py-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-300 transition hover:bg-emerald-100 dark:hover:bg-emerald-900 focus:outline-none focus:ring-2 focus:ring-emerald-300 disabled:cursor-not-allowed disabled:opacity-60"
                                             disabled={isAccepting}
                                             onClick={() => onAcceptInvitation?.(game.id)}
                                             type="button"
@@ -223,7 +223,7 @@ export default function NotificationBell({
                                             {isAccepting ? 'Accepting\u2026' : 'Accept'}
                                         </button>
 
-                                        <span className="min-w-0 truncate text-sm text-slate-800">
+                                        <span className="min-w-0 truncate text-sm text-slate-800 dark:text-slate-100">
                                             {game.name}
                                         </span>
                                     </li>

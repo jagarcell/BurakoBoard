@@ -598,7 +598,7 @@ export default function GameCard({ onGameSelect = () => {}, preselectedGameId = 
             return (
                 <span
                     aria-hidden="true"
-                    className="flex h-6 w-6 items-center justify-center rounded-full bg-amber-100 text-amber-600 ring-1 ring-amber-300"
+                    className="flex h-6 w-6 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-900 text-amber-600 dark:text-amber-300 ring-1 ring-amber-300"
                     title="Creator"
                 >
                     <svg className="h-3.5 w-3.5 fill-current" viewBox="0 0 24 24">
@@ -612,7 +612,7 @@ export default function GameCard({ onGameSelect = () => {}, preselectedGameId = 
             return (
                 <span
                     aria-hidden="true"
-                    className="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-100 text-indigo-600 ring-1 ring-indigo-300"
+                    className="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-100 dark:bg-indigo-900 text-indigo-600 dark:text-indigo-300 ring-1 ring-indigo-300"
                     title="Viewer"
                 >
                     <svg className="h-3.5 w-3.5 fill-current" viewBox="0 0 24 24">
@@ -627,13 +627,13 @@ export default function GameCard({ onGameSelect = () => {}, preselectedGameId = 
 
     return (
         <>
-            <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_20px_60px_-45px_rgba(15,23,42,0.45)]">
-                <div className="relative border-b border-slate-100 bg-[radial-gradient(circle_at_top_left,_rgba(251,191,36,0.24),_transparent_38%),linear-gradient(135deg,_#f8fafc_0%,_#ffffff_56%,_#eef2ff_100%)] px-6 py-6">
+            <section className="overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-[0_20px_60px_-45px_rgba(15,23,42,0.45)]">
+                <div className="relative border-b border-slate-100 dark:border-slate-700 bg-[radial-gradient(circle_at_top_left,_rgba(251,191,36,0.24),_transparent_38%),linear-gradient(135deg,_#f8fafc_0%,_#ffffff_56%,_#eef2ff_100%)] dark:bg-none dark:bg-slate-800 px-6 py-6">
                     <div className="absolute right-4 top-4 flex items-center gap-2 sm:right-6 sm:top-6">
                         {(selectedGame?.has_rematch || selectedGame?.rematch_from_game_id) && (
                             <button
                                 aria-label="View rematch history for this game"
-                                className="inline-flex items-center gap-1.5 rounded-xl border border-violet-200 bg-violet-50 px-3 py-1.5 text-xs font-medium text-violet-700 transition hover:bg-violet-100 focus:outline-none focus:ring-2 focus:ring-violet-300"
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-violet-200 dark:border-violet-700 bg-violet-50 dark:bg-violet-900 px-3 py-1.5 text-xs font-medium text-violet-700 dark:text-violet-300 transition hover:bg-violet-100 dark:hover:bg-violet-900 focus:outline-none focus:ring-2 focus:ring-violet-300"
                                 onClick={() => setIsRematchHistoryOpen(true)}
                                 type="button"
                             >
@@ -654,7 +654,7 @@ export default function GameCard({ onGameSelect = () => {}, preselectedGameId = 
                         {selectedGame?.user_role === 'creator' && selectedGame?.status === 'finished' && !selectedGame?.has_rematch && (
                             <button
                                 aria-label="Start a rematch of this game"
-                                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700 transition hover:bg-emerald-100 focus:outline-none focus:ring-2 focus:ring-emerald-300"
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-900 px-3 py-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-300 transition hover:bg-emerald-100 dark:hover:bg-emerald-900 focus:outline-none focus:ring-2 focus:ring-emerald-300"
                                 onClick={() => openRematchModal(selectedGame)}
                                 type="button"
                             >
@@ -675,7 +675,7 @@ export default function GameCard({ onGameSelect = () => {}, preselectedGameId = 
                         {selectedGame?.user_role === 'creator' && selectedGame?.status === 'finished' && (
                             <button
                                 aria-label="Extend this game with a new points goal"
-                                className="inline-flex items-center gap-1.5 rounded-xl border border-orange-200 bg-orange-50 px-3 py-1.5 text-xs font-medium text-orange-700 transition hover:bg-orange-100 focus:outline-none focus:ring-2 focus:ring-orange-300"
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-orange-200 dark:border-orange-700 bg-orange-50 dark:bg-orange-900 px-3 py-1.5 text-xs font-medium text-orange-700 dark:text-orange-300 transition hover:bg-orange-100 dark:hover:bg-orange-900 focus:outline-none focus:ring-2 focus:ring-orange-300"
                                 onClick={() => openExtendModal(selectedGame)}
                                 type="button"
                             >
@@ -696,7 +696,7 @@ export default function GameCard({ onGameSelect = () => {}, preselectedGameId = 
                         {selectedGame?.user_role === 'creator' && selectedGame?.status !== 'finished' && (
                             <button
                                 aria-label="Delegate host role to a viewer"
-                                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-700 transition hover:bg-amber-100 focus:outline-none focus:ring-2 focus:ring-amber-300"
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-200 dark:border-amber-700 bg-amber-50 dark:bg-amber-900 px-3 py-1.5 text-xs font-medium text-amber-700 dark:text-amber-300 transition hover:bg-amber-100 dark:hover:bg-amber-900 focus:outline-none focus:ring-2 focus:ring-amber-300"
                                 onClick={() => setIsDelegateHostModalOpen(true)}
                                 type="button"
                             >
@@ -718,7 +718,7 @@ export default function GameCard({ onGameSelect = () => {}, preselectedGameId = 
                         {selectedGame?.user_role === 'creator' && selectedGame?.status !== 'finished' && (
                             <button
                                 aria-label="Invite a viewer to this game"
-                                className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-medium text-indigo-700 transition hover:bg-indigo-100 focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-900 px-3 py-1.5 text-xs font-medium text-indigo-700 dark:text-indigo-300 transition hover:bg-indigo-100 dark:hover:bg-indigo-900 focus:outline-none focus:ring-2 focus:ring-indigo-300"
                                 onClick={openInviteModal}
                                 type="button"
                             >
@@ -740,7 +740,7 @@ export default function GameCard({ onGameSelect = () => {}, preselectedGameId = 
                     <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
                         <div className="max-w-2xl space-y-2">
                             <div className="flex items-center gap-2">
-                                <p className="text-xs font-semibold uppercase tracking-[0.35em] text-slate-500">
+                                <p className="text-xs font-semibold uppercase tracking-[0.35em] text-slate-500 dark:text-slate-400">
                                     Game Hub
                                 </p>
                                 <NotificationBell
@@ -757,10 +757,10 @@ export default function GameCard({ onGameSelect = () => {}, preselectedGameId = 
                                     isLoadingGames={isFetchingInvitations}
                                 />
                             </div>
-                            <h3 className="text-2xl font-semibold text-slate-900">
+                            <h3 className="text-2xl font-semibold text-slate-900 dark:text-slate-100">
                                 Choose an existing game or open a fresh table.
                             </h3>
-                            <p className="text-sm text-slate-600">
+                            <p className="text-sm text-slate-600 dark:text-slate-300">
                                 The dashboard keeps the selected game in focus and
                                 lets you create the next one without leaving the page.
                             </p>
@@ -780,7 +780,7 @@ export default function GameCard({ onGameSelect = () => {}, preselectedGameId = 
                                         }
                                     }}
                                 />
-                                <span className="select-none text-sm text-slate-600">Include finished games</span>
+                                <span className="select-none text-sm text-slate-600 dark:text-slate-300">Include finished games</span>
                             </label>
 
                             <div className="flex w-full flex-col gap-3 sm:flex-row lg:items-center">
@@ -804,7 +804,7 @@ export default function GameCard({ onGameSelect = () => {}, preselectedGameId = 
                                             aria-haspopup="listbox"
                                             aria-expanded={isDropdownOpen}
                                             aria-controls="game-listbox"
-                                            className="flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl border border-slate-300 bg-white px-4 py-3 text-left text-sm shadow-sm transition hover:border-slate-400 focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-200 disabled:cursor-not-allowed disabled:opacity-50"
+                                            className="flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-3 text-left text-sm shadow-sm transition hover:border-slate-400 focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-200 disabled:cursor-not-allowed disabled:opacity-50"
                                             disabled={isLoading || games.length === 0}
                                             onClick={() => {
                                                 const rect = dropdownAnchorRef.current?.getBoundingClientRect();
@@ -829,7 +829,7 @@ export default function GameCard({ onGameSelect = () => {}, preselectedGameId = 
                                                 ) : (
                                                     <>
                                                         {gameRoleIcon(selectedGame.user_role)}
-                                                        <span className="min-w-0 truncate text-slate-900">
+                                                        <span className="min-w-0 truncate text-slate-900 dark:text-slate-100">
                                                             {selectedGame.name}{' '}
                                                             <span className="text-slate-400">
                                                                 ({selectedGame.target_points} pts)
@@ -860,13 +860,13 @@ export default function GameCard({ onGameSelect = () => {}, preselectedGameId = 
                                                     left: dropdownRect.left,
                                                     width: dropdownRect.width,
                                                 }}
-                                                className="z-50 max-h-72 overflow-y-auto rounded-2xl border border-slate-200 bg-white py-1.5 shadow-xl"
+                                                className="z-50 max-h-72 overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 py-1.5 shadow-xl"
                                             >
                                                 <li
                                                     role="option"
                                                     aria-label="Select or create a game"
                                                     aria-selected={selectedGameId === ''}
-                                                    className={`cursor-pointer px-4 py-2.5 text-sm italic text-slate-400 hover:bg-slate-50 ${selectedGameId === '' ? 'bg-slate-50' : ''}`}
+                                                    className={`cursor-pointer px-4 py-2.5 text-sm italic text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 ${selectedGameId === '' ? 'bg-slate-50 dark:bg-slate-800' : ''}`}
                                                     onClick={() => {
                                                         setSelectedGameId('');
                                                         setIsDropdownOpen(false);
@@ -881,7 +881,7 @@ export default function GameCard({ onGameSelect = () => {}, preselectedGameId = 
                                                         role="option"
                                                         aria-label={`${game.name} (${game.target_points} pts)`}
                                                         aria-selected={String(game.id) === selectedGameId}
-                                                        className={`flex cursor-pointer items-center justify-between gap-3 px-4 py-2.5 text-sm hover:bg-slate-50 ${String(game.id) === selectedGameId ? 'bg-indigo-50' : ''}`}
+                                                        className={`flex cursor-pointer items-center justify-between gap-3 px-4 py-2.5 text-sm hover:bg-slate-50 dark:hover:bg-slate-800 ${String(game.id) === selectedGameId ? 'bg-indigo-50 dark:bg-indigo-900' : ''}`}
                                                         onClick={() => {
                                                             setSelectedGameId(String(game.id));
                                                             setIsDropdownOpen(false);
@@ -889,7 +889,7 @@ export default function GameCard({ onGameSelect = () => {}, preselectedGameId = 
                                                     >
                                                         <div className="flex min-w-0 items-center gap-2.5">
                                                             {gameRoleIcon(game.user_role)}
-                                                            <span className="truncate font-medium text-slate-800">
+                                                            <span className="truncate font-medium text-slate-800 dark:text-slate-100">
                                                                 {game.name}
                                                             </span>
                                                         </div>
@@ -922,20 +922,20 @@ export default function GameCard({ onGameSelect = () => {}, preselectedGameId = 
                                     ) : null}
                                     </>
                                 ) : (
-                                    <p className="text-sm text-slate-600">Guest accounts cannot select or create games. Please claim your account to continue.</p>
+                                    <p className="text-sm text-slate-600 dark:text-slate-300">Guest accounts cannot select or create games. Please claim your account to continue.</p>
                                 )}
                             </div>
                         </div>
                     </div>
 
                     {loadError !== '' ? (
-                        <p className="mt-4 text-sm font-medium text-red-600">
+                        <p className="mt-4 text-sm font-medium text-red-600 dark:text-red-300">
                             {loadError}
                         </p>
                     ) : null}
 
                     {acceptInviteError !== '' ? (
-                        <p className="mt-4 text-sm font-medium text-red-600">
+                        <p className="mt-4 text-sm font-medium text-red-600 dark:text-red-300">
                             {acceptInviteError}
                         </p>
                     ) : null}

@@ -12,11 +12,11 @@ import SecondaryButton from '@/Components/SecondaryButton';
  * @returns {string} Tailwind class string.
  */
 function scoreChipCls(pts, otherPts) {
-    if (pts < 0) return 'bg-red-100 text-red-800';
-    if (pts === 0) return 'bg-[bisque] text-green-700';
+    if (pts < 0) return 'bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-300';
+    if (pts === 0) return 'bg-[bisque] dark:bg-green-900 text-green-700 dark:text-green-300';
     const bothPos = otherPts !== null && otherPts > 0;
-    if (bothPos && pts < otherPts) return 'bg-yellow-100 text-yellow-800';
-    return 'bg-green-100 text-green-800';
+    if (bothPos && pts < otherPts) return 'bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-300';
+    return 'bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-300';
 }
 
 /**
@@ -57,8 +57,8 @@ const STATUS_LABELS = {
 };
 
 const STATUS_STYLES = {
-    in_progress: 'bg-blue-50 text-blue-700 ring-1 ring-blue-200',
-    finished: 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200',
+    in_progress: 'bg-blue-50 dark:bg-blue-900 text-blue-700 dark:text-blue-300 ring-1 ring-blue-200',
+    finished: 'bg-emerald-50 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-200',
 };
 
 /**
@@ -69,7 +69,7 @@ const STATUS_STYLES = {
  */
 function StatusBadge({ status }) {
     const label = STATUS_LABELS[status] ?? status;
-    const style = STATUS_STYLES[status] ?? 'bg-slate-50 text-slate-600 ring-1 ring-slate-200';
+    const style = STATUS_STYLES[status] ?? 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 ring-1 ring-slate-200';
 
     return (
         <span className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-medium ${style}`}>
@@ -140,10 +140,10 @@ export default function RematchHistoryModal({ isOpen, onClose, gameId, currentGa
         <Modal maxWidth="lg" onClose={onClose} show={isOpen}>
             <div className="space-y-4 p-6">
                 <div className="space-y-1">
-                    <h4 className="text-lg font-semibold text-slate-900">
+                    <h4 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
                         Rematch History
                     </h4>
-                    <p className="text-sm text-slate-600">
+                    <p className="text-sm text-slate-600 dark:text-slate-300">
                         Every match in this rematch chain, from the first game to the latest.
                     </p>
                 </div>
@@ -152,7 +152,7 @@ export default function RematchHistoryModal({ isOpen, onClose, gameId, currentGa
                     <div className="flex items-center justify-center py-8" aria-label="Loading rematch history">
                         <svg
                             aria-hidden="true"
-                            className="h-6 w-6 animate-spin text-indigo-500"
+                            className="h-6 w-6 animate-spin text-indigo-500 dark:text-indigo-300"
                             fill="none"
                             viewBox="0 0 24 24"
                         >
@@ -172,11 +172,11 @@ export default function RematchHistoryModal({ isOpen, onClose, gameId, currentGa
                         </svg>
                     </div>
                 ) : error !== '' ? (
-                    <p className="py-4 text-center text-sm font-medium text-red-600">
+                    <p className="py-4 text-center text-sm font-medium text-red-600 dark:text-red-300">
                         {error}
                     </p>
                 ) : chain.length === 0 ? (
-                    <p className="py-4 text-center text-sm text-slate-500">
+                    <p className="py-4 text-center text-sm text-slate-500 dark:text-slate-400">
                         No chain data found.
                     </p>
                 ) : (
@@ -203,15 +203,15 @@ export default function RematchHistoryModal({ isOpen, onClose, gameId, currentGa
                                     }}
                                     className={`flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
                                         isCurrent
-                                            ? 'border-indigo-200 bg-indigo-50'
-                                            : 'border-slate-100 bg-white hover:bg-slate-50 active:bg-slate-100'
+                                            ? 'border-indigo-200 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-900'
+                                            : 'border-slate-100 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 active:bg-slate-100 dark:active:bg-slate-900'
                                     }`}
                                 >
                                     <span
                                         className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
                                             isCurrent
                                                 ? 'bg-indigo-600 text-white'
-                                                : 'bg-slate-100 text-slate-500'
+                                                : 'bg-slate-100 dark:bg-slate-900 text-slate-500 dark:text-slate-400'
                                         }`}
                                         aria-hidden="true"
                                     >
@@ -219,7 +219,7 @@ export default function RematchHistoryModal({ isOpen, onClose, gameId, currentGa
                                     </span>
 
                                     <span className="min-w-0 flex-1">
-                                        <span className="block truncate font-medium text-slate-800">
+                                        <span className="block truncate font-medium text-slate-800 dark:text-slate-100">
                                             {game.name}
                                         </span>
                                         <span className="text-xs text-slate-400">
@@ -231,7 +231,7 @@ export default function RematchHistoryModal({ isOpen, onClose, gameId, currentGa
                                     <StatusBadge status={game.status} />
 
                                     {isCurrent && (
-                                        <span className="shrink-0 text-xs font-medium text-indigo-600">
+                                        <span className="shrink-0 text-xs font-medium text-indigo-600 dark:text-indigo-300">
                                             Current
                                         </span>
                                     )}

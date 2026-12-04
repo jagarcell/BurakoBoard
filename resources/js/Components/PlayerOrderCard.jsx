@@ -7,9 +7,9 @@ import { useState } from 'react';
  * @type {Record<string, string>}
  */
 const ROLE_CHIP_COLORS = {
-    Cutter: 'bg-blue-100 text-blue-700 border-blue-200',
-    Dealer: 'bg-amber-100 text-amber-700 border-amber-200',
-    'First Draw': 'bg-green-100 text-green-700 border-green-200',
+    Cutter: 'bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-700',
+    Dealer: 'bg-amber-100 dark:bg-amber-900 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-700',
+    'First Draw': 'bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 border-green-200 dark:border-green-700',
 };
 
 /**
@@ -159,18 +159,18 @@ export default function PlayerOrderCard({ selectedGame, teams = [], gameSummary 
     return (
         <section
             aria-label="Round player order"
-            className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_20px_60px_-45px_rgba(15,23,42,0.45)]"
+            className="overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-[0_20px_60px_-45px_rgba(15,23,42,0.45)]"
         >
-            <div className="border-b border-slate-100 bg-[radial-gradient(circle_at_top_left,_rgba(99,102,241,0.14),_transparent_38%),linear-gradient(135deg,_#f8fafc_0%,_#ffffff_56%,_#eef2ff_100%)] px-6 py-6">
+            <div className="border-b border-slate-100 dark:border-slate-700 bg-[radial-gradient(circle_at_top_left,_rgba(99,102,241,0.14),_transparent_38%),linear-gradient(135deg,_#f8fafc_0%,_#ffffff_56%,_#eef2ff_100%)] dark:bg-none dark:bg-slate-800 px-6 py-6">
                 <div className="flex items-start justify-between">
                     <div>
-                        <p className="text-xs font-semibold uppercase tracking-[0.35em] text-slate-500">
+                        <p className="text-xs font-semibold uppercase tracking-[0.35em] text-slate-500 dark:text-slate-400">
                             Player Order
                         </p>
-                        <h3 className="mt-2 text-2xl font-semibold text-slate-900">
+                        <h3 className="mt-2 text-2xl font-semibold text-slate-900 dark:text-slate-100">
                             {isFirstRound ? 'Round 1 cutter' : `Round ${activeRoundNumber} player order`}
                         </h3>
-                        <p className="mt-1 text-sm text-slate-600">
+                        <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
                             {isFirstRound
                                 ? 'Choose who cuts in round 1. Dealer and first draw are assigned to the next sequential seats.'
                                 : 'These are the players roles for this round.'}
@@ -179,7 +179,7 @@ export default function PlayerOrderCard({ selectedGame, teams = [], gameSummary 
                     <button
                         aria-expanded={!collapsed}
                         aria-label={collapsed ? 'Expand player order' : 'Collapse player order'}
-                        className="sm:hidden inline-flex items-center justify-center rounded-full p-1 text-slate-400 transition-colors hover:bg-slate-200 hover:text-slate-700"
+                        className="sm:hidden inline-flex items-center justify-center rounded-full p-1 text-slate-400 transition-colors hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-slate-700 dark:hover:text-slate-200"
                         onClick={() => setCollapsed((prev) => !prev)}
                         type="button"
                     >
@@ -205,7 +205,7 @@ export default function PlayerOrderCard({ selectedGame, teams = [], gameSummary 
                         {isFirstRound && isCreator && !hasInitialCutter ? (
                             <div>
                                 <button
-                                    className="inline-flex items-center gap-2 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-sky-700 transition hover:bg-sky-100 disabled:cursor-not-allowed disabled:opacity-60"
+                                    className="inline-flex items-center gap-2 rounded-xl border border-sky-200 dark:border-sky-700 bg-sky-50 dark:bg-sky-900 px-3 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-sky-700 dark:text-sky-300 transition hover:bg-sky-100 dark:hover:bg-sky-900 disabled:cursor-not-allowed disabled:opacity-60"
                                     disabled={isPickingRandomCutter}
                                     onClick={handlePickRandomCutter}
                                     type="button"
@@ -227,11 +227,11 @@ export default function PlayerOrderCard({ selectedGame, teams = [], gameSummary 
                                     key={player.id}
                                     className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
                                         currentRole
-                                            ? ROLE_CHIP_COLORS[currentRole] ?? 'border-slate-200 bg-white text-slate-700'
+                                            ? ROLE_CHIP_COLORS[currentRole] ?? 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200'
                                             : isHighlightedPlayer
                                                 ? ROLE_CHIP_COLORS.Cutter
-                                                : 'border-indigo-200 bg-white text-indigo-700'
-                                    } ${(isFirstRound && !isViewer) ? 'hover:border-blue-300 hover:bg-blue-200' : 'cursor-default opacity-80'}`}
+                                                : 'border-indigo-200 dark:border-indigo-700 bg-white dark:bg-slate-800 text-indigo-700 dark:text-indigo-300'
+                                    } ${(isFirstRound && !isViewer) ? 'hover:border-blue-300 dark:hover:border-blue-700 hover:bg-blue-200 dark:hover:bg-blue-900' : 'cursor-default opacity-80'}`}
                                     disabled={! isFirstRound || isViewer}
                                     onClick={(isFirstRound && ! isViewer) ? () => handleSetInitialCutter(player.id) : undefined}
                                     type="button"
@@ -246,13 +246,13 @@ export default function PlayerOrderCard({ selectedGame, teams = [], gameSummary 
                         </div>
                     </div>
                 ) : (
-                    <p className="text-sm text-indigo-700">
+                    <p className="text-sm text-indigo-700 dark:text-indigo-300">
                         Add at least one player to assign the initial cutter.
                     </p>
                 )}
 
                 {isFirstRound && cutterError ? (
-                    <p className="mt-2 text-sm text-red-600">{cutterError}</p>
+                    <p className="mt-2 text-sm text-red-600 dark:text-red-300">{cutterError}</p>
                 ) : null}
             </div>)}
         </section>

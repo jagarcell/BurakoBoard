@@ -59,24 +59,24 @@ export default function NumericStepper({
 
     const variantMap = {
         default: {
-            border: 'border-slate-200',
+            border: 'border-slate-200 dark:border-slate-700',
             focus: 'focus:border-indigo-400 focus:ring-indigo-200',
-            btn: 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 disabled:hover:bg-slate-50',
+            btn: 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-900 disabled:hover:bg-slate-50 dark:disabled:hover:bg-slate-800',
         },
         rose: {
-            border: 'border-rose-200',
+            border: 'border-rose-200 dark:border-rose-700',
             focus: 'focus:border-rose-400 focus:ring-rose-200',
-            btn: 'border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 disabled:hover:bg-rose-50',
+            btn: 'border-rose-200 dark:border-rose-700 bg-rose-50 dark:bg-rose-900 text-rose-600 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900 disabled:hover:bg-rose-50 dark:disabled:hover:bg-rose-900',
         },
         emerald: {
-            border: 'border-emerald-200',
+            border: 'border-emerald-200 dark:border-emerald-700',
             focus: 'focus:border-emerald-400 focus:ring-emerald-200',
-            btn: 'border-emerald-200 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 disabled:hover:bg-emerald-50',
+            btn: 'border-emerald-200 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-900 text-emerald-600 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900 disabled:hover:bg-emerald-50 dark:disabled:hover:bg-emerald-900',
         },
         amber: {
-            border: 'border-orange-300',
+            border: 'border-orange-300 dark:border-orange-700',
             focus: 'focus:border-orange-500 focus:ring-orange-200',
-            btn: 'border-orange-300 bg-orange-50 text-orange-700 hover:bg-orange-100 disabled:hover:bg-orange-50',
+            btn: 'border-orange-300 dark:border-orange-700 bg-orange-50 dark:bg-orange-900 text-orange-700 dark:text-orange-300 hover:bg-orange-100 dark:hover:bg-orange-900 disabled:hover:bg-orange-50 dark:disabled:hover:bg-orange-900',
         },
     };
 
@@ -159,7 +159,7 @@ export default function NumericStepper({
             )}
 
             <input
-                className={`h-7 w-10 bg-white px-0 py-1 text-center text-sm text-slate-900 shadow-sm [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none${
+                className={`h-7 w-10 bg-white dark:bg-slate-800 px-0 py-1 text-center text-sm text-slate-900 dark:text-slate-100 shadow-sm [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none${
                     readOnly
                         ? ` border ${v.border} rounded-lg`
                         : ` border-y ${v.border} focus:outline-none focus:ring-2 ${v.focus}`

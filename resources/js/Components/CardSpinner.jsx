@@ -166,7 +166,7 @@ export default function CardSpinner({ message = 'Recording…', className = '' }
             </svg>
 
             {message && (
-                <p className="text-sm font-medium text-slate-600">{message}</p>
+                <p className="text-sm font-medium text-slate-600 dark:text-slate-300">{message}</p>
             )}
         </div>
     );

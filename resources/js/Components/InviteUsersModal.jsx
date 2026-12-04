@@ -174,10 +174,10 @@ export default function InviteUsersModal({ isOpen, onClose, gameId }) {
         <Modal maxWidth="lg" onClose={handleClose} show={isOpen}>
             <div className="space-y-4 p-6">
                 <div className="space-y-1">
-                    <h4 className="text-lg font-semibold text-slate-900">
+                    <h4 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
                         Invite a Viewer
                     </h4>
-                    <p className="text-sm text-slate-600">
+                    <p className="text-sm text-slate-600 dark:text-slate-300">
                         Select the users you want to invite as viewers to this game.
                     </p>
                 </div>
@@ -186,7 +186,7 @@ export default function InviteUsersModal({ isOpen, onClose, gameId }) {
                     <div className="flex items-center justify-center py-8">
                         <svg
                             aria-label="Loading users"
-                            className="h-6 w-6 animate-spin text-indigo-500"
+                            className="h-6 w-6 animate-spin text-indigo-500 dark:text-indigo-300"
                             fill="none"
                             viewBox="0 0 24 24"
                         >
@@ -206,7 +206,7 @@ export default function InviteUsersModal({ isOpen, onClose, gameId }) {
                         </svg>
                     </div>
                 ) : loadError !== '' ? (
-                    <p className="py-4 text-center text-sm font-medium text-red-600">
+                    <p className="py-4 text-center text-sm font-medium text-red-600 dark:text-red-300">
                         {loadError}
                     </p>
                 ) : (
@@ -214,7 +214,7 @@ export default function InviteUsersModal({ isOpen, onClose, gameId }) {
                         <div className="flex items-center gap-2">
                             <input
                                 aria-label="Invite by email"
-                                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+                                className="w-full rounded-lg border border-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 px-3 py-2 text-sm"
                                 placeholder="enter an email address"
                                 type="email"
                                 value={emailInput}
@@ -232,31 +232,31 @@ export default function InviteUsersModal({ isOpen, onClose, gameId }) {
                         </div>
 
                         {inviteUsers.length === 0 && emailInvites.length === 0 ? (
-                            <p className="py-4 text-center text-sm text-slate-500">No users available to invite.</p>
+                            <p className="py-4 text-center text-sm text-slate-500 dark:text-slate-400">No users available to invite.</p>
                         ) : (
-                            <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200" role="list">
+                            <ul className="divide-y divide-slate-100 dark:divide-slate-700 rounded-xl border border-slate-200 dark:border-slate-700" role="list">
                                 {emailInvites.map((email) => (
                                     <li key={`email-${email}`}>
-                                        <label className="flex cursor-pointer items-center gap-3 px-4 py-3 hover:bg-slate-50">
+                                        <label className="flex cursor-pointer items-center gap-3 px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800">
                                             <Checkbox
                                                 checked={selectedEmails.has(email)}
                                                 id={`invite-email-${email}`}
                                                 onChange={() => toggleEmail(email)}
                                             />
-                                            <span className="text-sm text-slate-800">{email}</span>
+                                            <span className="text-sm text-slate-800 dark:text-slate-100">{email}</span>
                                         </label>
                                     </li>
                                 ))}
 
                                 {inviteUsers.map((user) => (
                                     <li key={user.id}>
-                                        <label className="flex cursor-pointer items-center gap-3 px-4 py-3 hover:bg-slate-50">
+                                        <label className="flex cursor-pointer items-center gap-3 px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800">
                                             <Checkbox
                                                 checked={selectedIds.has(user.id)}
                                                 id={`invite-user-${user.id}`}
                                                 onChange={() => toggleUser(user.id)}
                                             />
-                                            <span className="text-sm text-slate-800">
+                                            <span className="text-sm text-slate-800 dark:text-slate-100">
                                                 {user.name}
                                             </span>
                                         </label>
@@ -270,7 +270,7 @@ export default function InviteUsersModal({ isOpen, onClose, gameId }) {
                 {!isLoading && inviteUsers.length > 0 && inviteMeta.last_page > 1 && (
                     <div className="flex items-center justify-between pt-1">
                         <button
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 transition hover:bg-slate-50 dark:hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
                             disabled={inviteMeta.current_page <= 1}
                             onClick={() => fetchUsers(inviteMeta.current_page - 1)}
                             type="button"
@@ -281,12 +281,12 @@ export default function InviteUsersModal({ isOpen, onClose, gameId }) {
                             Prev
                         </button>
 
-                        <span className="text-xs text-slate-500">
+                        <span className="text-xs text-slate-500 dark:text-slate-400">
                             Page {inviteMeta.current_page} of {inviteMeta.last_page}
                         </span>
 
                         <button
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 transition hover:bg-slate-50 dark:hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
                             disabled={inviteMeta.current_page >= inviteMeta.last_page}
                             onClick={() => fetchUsers(inviteMeta.current_page + 1)}
                             type="button"
@@ -313,11 +313,11 @@ export default function InviteUsersModal({ isOpen, onClose, gameId }) {
                 </div>
 
                 {sendError !== '' && (
-                    <p className="text-sm font-medium text-red-600">{sendError}</p>
+                    <p className="text-sm font-medium text-red-600 dark:text-red-300">{sendError}</p>
                 )}
 
                 {sendSuccess !== '' && (
-                    <p className="text-sm font-medium text-emerald-600">{sendSuccess}</p>
+                    <p className="text-sm font-medium text-emerald-600 dark:text-emerald-300">{sendSuccess}</p>
                 )}
             </div>
         </Modal>

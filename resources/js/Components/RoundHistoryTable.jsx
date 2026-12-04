@@ -197,14 +197,14 @@ export default function RoundHistoryTable({
 
     return (
         <div className="px-6 py-5">
-            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.25em] text-slate-500">
+            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.25em] text-slate-500 dark:text-slate-400">
                 Round History
             </p>
 
             {hasMoreRounds && (
                 <div className="mb-3 flex justify-center">
                     <button
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 shadow-sm transition-colors hover:bg-slate-50 disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 shadow-sm transition-colors hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50"
                         disabled={isLoadingMoreRounds}
                         onClick={onLoadEarlier}
                         type="button"
@@ -237,7 +237,7 @@ export default function RoundHistoryTable({
                 <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                         <thead>
-                            <tr className="border-b border-slate-100">
+                            <tr className="border-b border-slate-100 dark:border-slate-700">
                                 <th className="pb-2 text-left text-xs font-semibold uppercase tracking-[0.25em] text-slate-400">
                                     Round
                                 </th>
@@ -252,11 +252,11 @@ export default function RoundHistoryTable({
                                 <th className="pb-2 pl-3 w-16" />
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-50">
+                        <tbody className="divide-y divide-slate-50 dark:divide-slate-700">
                             {rounds.map((round) => (
                                 <Fragment key={round.round_number}>
                                     <tr>
-                                        <td className="py-2 font-medium text-slate-700">
+                                        <td className="py-2 font-medium text-slate-700 dark:text-slate-200">
                                             {round.round_number}
                                         </td>
                                         {teams.map((t) => {
@@ -268,12 +268,12 @@ export default function RoundHistoryTable({
                                             const chipCls = pts === null
                                                 ? ''
                                                 : pts < 0
-                                                    ? 'bg-red-100 text-red-800'
+                                                    ? 'bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-300'
                                                     : pts === 0
-                                                        ? 'bg-[bisque] text-green-700'
+                                                        ? 'bg-[bisque] dark:bg-green-900 text-green-700 dark:text-green-300'
                                                         : bothPos && pts < otherPts
-                                                            ? 'bg-yellow-100 text-yellow-800'
-                                                            : 'bg-green-100 text-green-800';
+                                                            ? 'bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-300'
+                                                            : 'bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-300';
 
                                             return (
                                                 <td key={t.id} className="py-2 text-right">
@@ -293,7 +293,7 @@ export default function RoundHistoryTable({
                                                     className={`inline-flex h-6 w-6 items-center justify-center rounded-full transition-colors ${
                                                         activeCircleRound === round.round_number
                                                             ? 'bg-indigo-600 text-white hover:bg-indigo-700'
-                                                            : 'text-slate-400 hover:bg-indigo-100 hover:text-indigo-600'
+                                                            : 'text-slate-400 hover:bg-indigo-100 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-300'
                                                     }`}
                                                     onClick={(e) => onToggleCircle(e, round.round_number)}
                                                     type="button"
@@ -312,7 +312,7 @@ export default function RoundHistoryTable({
                                                 <button
                                                     aria-expanded={expandedRound === round.round_number}
                                                     aria-label={`${expandedRound === round.round_number ? 'Collapse' : 'Expand'} round ${round.round_number} detail`}
-                                                    className="inline-flex items-center justify-center rounded-full p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+                                                    className="inline-flex items-center justify-center rounded-full p-1 text-slate-400 transition-colors hover:bg-slate-100 dark:hover:bg-slate-900 hover:text-slate-700 dark:hover:text-slate-200"
                                                     onClick={(e) => {
                                                         e.stopPropagation();
                                                         onExpandRound(round.round_number);
@@ -342,7 +342,7 @@ export default function RoundHistoryTable({
                                         <tr>
                                             <td className="pb-3 pt-0" colSpan={teams.length + 2}>
                                                 <div
-                                                    className="rounded-xl border border-indigo-100 bg-[radial-gradient(circle_at_top_left,_rgba(99,102,241,0.08),_transparent_60%),linear-gradient(135deg,_#eef2ff_0%,_#f8fafc_100%)] px-4 py-4"
+                                                    className="rounded-xl border border-indigo-100 dark:border-indigo-700 bg-[radial-gradient(circle_at_top_left,_rgba(99,102,241,0.08),_transparent_60%),linear-gradient(135deg,_#eef2ff_0%,_#f8fafc_100%)] dark:bg-none dark:bg-slate-800 px-4 py-4"
                                                     onClick={(e) => e.stopPropagation()}
                                                 >
                                                     <div className="mb-3 flex items-center justify-between gap-3">
@@ -422,20 +422,20 @@ export default function RoundHistoryTable({
                                                                 const chipCls = pts === null
                                                                     ? ''
                                                                     : pts < 0
-                                                                        ? 'bg-red-100 text-red-800'
+                                                                        ? 'bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-300'
                                                                         : pts === 0
-                                                                            ? 'bg-[bisque] text-green-700'
+                                                                            ? 'bg-[bisque] dark:bg-green-900 text-green-700 dark:text-green-300'
                                                                             : bothPos && pts < otherPts
-                                                                                ? 'bg-yellow-100 text-yellow-800'
-                                                                                : 'bg-green-100 text-green-800';
+                                                                                ? 'bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-300'
+                                                                                : 'bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-300';
 
                                                                 return (
                                                                     <div
                                                                         key={t.id}
-                                                                        className="rounded-xl border border-indigo-100 bg-white px-4 py-3 shadow-sm"
+                                                                        className="rounded-xl border border-indigo-100 dark:border-indigo-700 bg-white dark:bg-slate-800 px-4 py-3 shadow-sm"
                                                                     >
                                                                         <div className="mb-3 flex items-center justify-between gap-2">
-                                                                            <p className="text-xs font-semibold text-indigo-500">
+                                                                            <p className="text-xs font-semibold text-indigo-500 dark:text-indigo-300">
                                                                                 {t.name}
                                                                             </p>
                                                                             {pts !== null ? (

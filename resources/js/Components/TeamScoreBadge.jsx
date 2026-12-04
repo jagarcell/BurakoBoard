@@ -13,12 +13,12 @@
 export default function TeamScoreBadge({ score, label, bothPositive = false, opponentScore = null }) {
     const cls =
         score < 0
-            ? 'bg-red-100 text-red-800'
+            ? 'bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-300'
             : score === 0
-                ? 'bg-[bisque] text-green-700'
+                ? 'bg-[bisque] dark:bg-green-900 text-green-700 dark:text-green-300'
                 : bothPositive && opponentScore !== null && score < opponentScore
-                    ? 'bg-yellow-100 text-yellow-800'
-                    : 'bg-green-100 text-green-800';
+                    ? 'bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-300'
+                    : 'bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-300';
 
     return (
         <span

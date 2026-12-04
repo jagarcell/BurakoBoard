@@ -30,10 +30,10 @@ export default function EditGameModal({ isOpen, onClose, game, form, errors, isS
         <Modal maxWidth="lg" onClose={onClose} show={isOpen}>
             <form className="space-y-6 p-6" onSubmit={onSubmit}>
                 <div className="space-y-2">
-                    <h4 className="text-lg font-semibold text-slate-900">
+                    <h4 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
                         Edit game
                     </h4>
-                    <p className="text-sm text-slate-600">
+                    <p className="text-sm text-slate-600 dark:text-slate-300">
                         Update the game name and the score required to declare a winner.
                     </p>
                 </div>

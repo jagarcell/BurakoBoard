@@ -285,26 +285,26 @@ export default function TeamsCard({ selectedGame, initialTeams = [], gameSummary
 
     return (
         <>
-            <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_20px_60px_-45px_rgba(15,23,42,0.45)]">
-                <div className="border-b border-slate-100 bg-[radial-gradient(circle_at_top_left,_rgba(99,102,241,0.14),_transparent_38%),linear-gradient(135deg,_#f8fafc_0%,_#ffffff_56%,_#eef2ff_100%)] px-6 py-6">
+            <section className="overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-[0_20px_60px_-45px_rgba(15,23,42,0.45)]">
+                <div className="border-b border-slate-100 dark:border-slate-700 bg-[radial-gradient(circle_at_top_left,_rgba(99,102,241,0.14),_transparent_38%),linear-gradient(135deg,_#f8fafc_0%,_#ffffff_56%,_#eef2ff_100%)] dark:bg-none dark:bg-slate-800 px-6 py-6">
                     <div className="flex items-start justify-between gap-4">
                         <div className="max-w-2xl space-y-2">
-                            <p className="text-xs font-semibold uppercase tracking-[0.35em] text-slate-500">
+                            <p className="text-xs font-semibold uppercase tracking-[0.35em] text-slate-500 dark:text-slate-400">
                                 Teams
                             </p>
                             {teams.length < 2 ? (
                                 <>
-                                    <h3 className="text-2xl font-semibold text-slate-900">
+                                    <h3 className="text-2xl font-semibold text-slate-900 dark:text-slate-100">
                                         Build the two teams for this game.
                                     </h3>
-                                    <p className="text-sm text-slate-600">
+                                    <p className="text-sm text-slate-600 dark:text-slate-300">
                                         Each game requires exactly two teams. Add registered
                                         players or enter a custom name for each participant.
                                     </p>
                                     {isCreator && isGameEditable && teams.length === 0 ? (
                                         <div className="pt-2">
                                             <button
-                                                className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700 transition hover:bg-emerald-100"
+                                                className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-900 px-3 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700 dark:text-emerald-300 transition hover:bg-emerald-100 dark:hover:bg-emerald-900"
                                                 onClick={openRandomTeamsModal}
                                                 type="button"
                                             >
@@ -318,7 +318,7 @@ export default function TeamsCard({ selectedGame, initialTeams = [], gameSummary
                         {teams.length === 2 ? (
                             <button
                                 aria-label={isCollapsed ? 'Expand teams section' : 'Collapse teams section'}
-                                className="mt-0.5 flex-shrink-0 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
+                                className="mt-0.5 flex-shrink-0 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 dark:hover:bg-slate-900 hover:text-slate-600 dark:hover:text-slate-300"
                                 onClick={() => setIsCollapsed((c) => ! c)}
                                 type="button"
                             >
@@ -379,7 +379,7 @@ export default function TeamsCard({ selectedGame, initialTeams = [], gameSummary
                                                         const rem = Math.max(0, selectedGame.target_points - team.current_score);
                                                         return rem > 0 ? (
                                                             <span
-                                                                className="inline-flex items-center rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-sky-700"
+                                                                className="inline-flex items-center rounded-full bg-sky-100 dark:bg-sky-900 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-sky-700 dark:text-sky-300"
                                                                 title="Points remaining to reach the game goal"
                                                             >
                                                                 -{rem}
@@ -388,7 +388,7 @@ export default function TeamsCard({ selectedGame, initialTeams = [], gameSummary
                                                     })()}
                                                 </div>
                                                 <div className="mt-1">
-                                                    <h4 className="text-base font-semibold text-slate-900">
+                                                    <h4 className="text-base font-semibold text-slate-900 dark:text-slate-100">
                                                         {team.name}
                                                     </h4>
                                                 </div>
@@ -397,13 +397,13 @@ export default function TeamsCard({ selectedGame, initialTeams = [], gameSummary
                                                         {team.players.map((player) => (
                                                             <li
                                                                 key={player.id}
-                                                                className="flex items-center justify-between gap-2 text-sm text-slate-600"
+                                                                className="flex items-center justify-between gap-2 text-sm text-slate-600 dark:text-slate-300"
                                                             >
                                                                 <div className="flex min-w-0 items-center gap-2">
                                                                     {player.seat_number != null ? (
                                                                         <span
                                                                             aria-label={`Seat ${player.seat_number}`}
-                                                                            className="flex flex-shrink-0 items-center justify-center rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-500"
+                                                                            className="flex flex-shrink-0 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-900 px-2 py-0.5 text-xs font-semibold text-slate-500 dark:text-slate-400"
                                                                         >
                                                                             Seat {player.seat_number}
                                                                         </span>
@@ -430,7 +430,7 @@ export default function TeamsCard({ selectedGame, initialTeams = [], gameSummary
                                             ) : winnerTeamId === team.id ? (
                                                 <button
                                                     aria-label={`${team.name} winner`}
-                                                    className="flex flex-shrink-0 items-center gap-1.5 rounded-full bg-yellow-400 px-3 py-1.5 text-xs font-bold text-yellow-900 shadow-sm transition-transform active:scale-95"
+                                                    className="flex flex-shrink-0 items-center gap-1.5 rounded-full bg-yellow-400 px-3 py-1.5 text-xs font-bold text-yellow-900 dark:text-yellow-300 shadow-sm transition-transform active:scale-95"
                                                     onClick={onWinnerBadgeClick ?? undefined}
                                                     type="button"
                                                 >
@@ -471,7 +471,7 @@ export default function TeamsCard({ selectedGame, initialTeams = [], gameSummary
                                                         selectedTeamId={slotSelections[slot]}
                                                     />
                                                     {slotAddErrors[slot] ? (
-                                                        <p className="mt-2 text-sm text-red-600">
+                                                        <p className="mt-2 text-sm text-red-600 dark:text-red-300">
                                                             {slotAddErrors[slot]}
                                                         </p>
                                                     ) : null}
@@ -487,7 +487,7 @@ export default function TeamsCard({ selectedGame, initialTeams = [], gameSummary
                                         {arrowDir === 'up' && triangleWidth !== null && (
                                             <div className="flex justify-center">
                                                 <div
-                                                    className="bg-indigo-50"
+                                                    className="bg-indigo-50 dark:bg-indigo-900"
                                                     style={{
                                                         width: triangleWidth,
                                                         height: '1.5rem',
@@ -496,7 +496,7 @@ export default function TeamsCard({ selectedGame, initialTeams = [], gameSummary
                                                 />
                                             </div>
                                         )}
-                                        <div className={`px-6 py-3 text-center ${arrowDir !== 'none' ? 'bg-indigo-50' : 'bg-slate-50'}`}>
+                                        <div className={`px-6 py-3 text-center ${arrowDir !== 'none' ? 'bg-indigo-50 dark:bg-indigo-900' : 'bg-slate-50 dark:bg-slate-800'}`}>
                                             <p
                                                 ref={diffLabelRef}
                                                 className={`w-fit mx-auto text-xs font-semibold uppercase tracking-[0.25em] ${
@@ -506,7 +506,7 @@ export default function TeamsCard({ selectedGame, initialTeams = [], gameSummary
                                                 Difference
                                             </p>
                                             <p className={`text-lg font-bold ${
-                                                arrowDir !== 'none' ? 'text-indigo-700' : 'text-slate-700'
+                                                arrowDir !== 'none' ? 'text-indigo-700 dark:text-indigo-300' : 'text-slate-700 dark:text-slate-200'
                                             }`}>
                                                 {scoreDiff}
                                             </p>
@@ -514,7 +514,7 @@ export default function TeamsCard({ selectedGame, initialTeams = [], gameSummary
                                         {arrowDir === 'down' && triangleWidth !== null && (
                                             <div className="flex justify-center">
                                                 <div
-                                                    className="bg-indigo-50"
+                                                    className="bg-indigo-50 dark:bg-indigo-900"
                                                     style={{
                                                         width: triangleWidth,
                                                         height: '1.5rem',
@@ -531,11 +531,11 @@ export default function TeamsCard({ selectedGame, initialTeams = [], gameSummary
                     )}
 
                     {playerCountMismatch ? (
-                        <div className="mx-6 mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3" role="alert">
-                            <p className="text-sm font-semibold text-amber-800">
+                        <div className="mx-6 mb-5 rounded-xl border border-amber-200 dark:border-amber-700 bg-amber-50 dark:bg-amber-900 px-4 py-3" role="alert">
+                            <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">
                                 Player count mismatch — the game cannot proceed until both teams have the same number of players.
                             </p>
-                            <p className="mt-1 text-sm text-amber-700">
+                            <p className="mt-1 text-sm text-amber-700 dark:text-amber-300">
                                 {teams[0].name} has {teams[0].players.length}{' '}
                                 {teams[0].players.length === 1 ? 'player' : 'players'},{' '}
                                 {teams[1].name} has {teams[1].players.length}{' '}

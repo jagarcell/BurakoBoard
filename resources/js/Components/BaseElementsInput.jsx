@@ -162,7 +162,7 @@ export default function BaseElementsInput({ elements, teamId, values = {}, onCha
                             <div key={slotKey} className="flex items-center gap-3">
                                 {alertControl(slotKey, <Checkbox
                                     checked={!!values[slotKey]}
-                                    className={isAmended ? 'border-orange-400 text-orange-500 focus:ring-orange-400' : ''}
+                                    className={isAmended ? 'border-orange-400 text-orange-500 dark:text-orange-300 focus:ring-orange-400' : ''}
                                     disabled={readOnly}
                                     id={inputId}
                                     onChange={readOnly ? undefined : (e) => onChange(el.id, e.target.checked, slotIndex)}
@@ -199,7 +199,7 @@ export default function BaseElementsInput({ elements, teamId, values = {}, onCha
                     {isBoolean ? (
                         alertControl(el.id, <Checkbox
                             checked={!!values[el.id]}
-                            className={isAmended ? 'border-orange-400 text-orange-500 focus:ring-orange-400' : ''}
+                            className={isAmended ? 'border-orange-400 text-orange-500 dark:text-orange-300 focus:ring-orange-400' : ''}
                             disabled={readOnly}
                             id={inputId}
                             onChange={readOnly ? undefined : (e) => onChange(el.id, e.target.checked)}
@@ -222,7 +222,7 @@ export default function BaseElementsInput({ elements, teamId, values = {}, onCha
                         value={el.label}
                     />
 
-                    <span className={`shrink-0 text-xs ${showPenalty ? 'font-medium text-rose-500' : 'text-slate-400'}`}>
+                    <span className={`shrink-0 text-xs ${showPenalty ? 'font-medium text-rose-500 dark:text-rose-300' : 'text-slate-400'}`}>
                         {showPenalty
                             ? `−${el.penalty.toLocaleString()} pts`
                             : el.points === 0
@@ -250,13 +250,13 @@ export default function BaseElementsInput({ elements, teamId, values = {}, onCha
             )}
 
             {showBaseElements && quantityEls.length > 0 && (
-                <div className={`space-y-2 ${showBaseElements && booleanEls.length > 0 ? 'mt-3 border-t border-slate-100 pt-3' : ''}`}>
+                <div className={`space-y-2 ${showBaseElements && booleanEls.length > 0 ? 'mt-3 border-t border-slate-100 dark:border-slate-700 pt-3' : ''}`}>
                     <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Quantity</p>
                     {quantityEls.map(renderElement)}
                 </div>
             )}
 
-            {showBaseElements && <div className="mt-1 space-y-2 border-t border-dashed border-slate-200 pt-2">
+            {showBaseElements && <div className="mt-1 space-y-2 border-t border-dashed border-slate-200 dark:border-slate-700 pt-2">
                 <div className="space-y-0.5">
                     <div className="flex items-center gap-3">
                         {alertControl('cardsInHand', <NumericStepper
@@ -273,11 +273,11 @@ export default function BaseElementsInput({ elements, teamId, values = {}, onCha
                             htmlFor={`team-${teamId}-cards-in-hand`}
                             value="Points in Hand"
                         />
-                        <span className="shrink-0 text-xs font-medium text-rose-500">−pts</span>
+                        <span className="shrink-0 text-xs font-medium text-rose-500 dark:text-rose-300">−pts</span>
                         {!readOnly && showCardScanner && (
                             <button
                                 aria-label="Scan cards in hand"
-                                className="shrink-0 rounded p-1 text-slate-400 hover:text-slate-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+                                className="shrink-0 rounded p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
                                 onClick={() => setScannerTarget('hand')}
                                 type="button"
                             >
@@ -306,13 +306,13 @@ export default function BaseElementsInput({ elements, teamId, values = {}, onCha
                             htmlFor={`team-${teamId}-cards-on-table`}
                             value="Points on Table"
                         />
-                        <span className={`shrink-0 text-xs font-medium ${cardsOnTableNegative ? 'text-rose-500' : 'text-emerald-600'}`}>
+                        <span className={`shrink-0 text-xs font-medium ${cardsOnTableNegative ? 'text-rose-500 dark:text-rose-300' : 'text-emerald-600 dark:text-emerald-300'}`}>
                             {cardsOnTableNegative ? '−pts' : '+pts'}
                         </span>
                         {!readOnly && showCardScanner && (
                             <button
                                 aria-label="Scan cards on table"
-                                className="shrink-0 rounded p-1 text-slate-400 hover:text-slate-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+                                className="shrink-0 rounded p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
                                 onClick={() => setScannerTarget('table')}
                                 type="button"
                             >
@@ -327,14 +327,14 @@ export default function BaseElementsInput({ elements, teamId, values = {}, onCha
             </div>}
 
             {!readOnly && (
-                <div className="mt-3 flex items-center justify-end gap-2 border-t border-slate-100 pt-3">
+                <div className="mt-3 flex items-center justify-end gap-2 border-t border-slate-100 dark:border-slate-700 pt-3">
                     <span className="text-xs font-medium text-slate-400">Round Score:</span>
                     {(() => {
                         const chipCls = total < 0
-                            ? 'bg-red-100 text-red-800'
+                            ? 'bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-300'
                             : total === 0
-                                ? 'bg-[bisque] text-green-700'
-                                : 'bg-green-100 text-green-800';
+                                ? 'bg-[bisque] dark:bg-green-900 text-green-700 dark:text-green-300'
+                                : 'bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-300';
                         return (
                             <span
                                 className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums ${chipCls}`}

@@ -7,15 +7,15 @@ import { useRef, useState } from 'react';
  */
 function AliasRow({ alias, keyword, onDelete, isDeleting }) {
     return (
-        <li className="flex items-center justify-between gap-2 rounded-lg border border-slate-100 bg-white px-3 py-2 text-sm">
+        <li className="flex items-center justify-between gap-2 rounded-lg border border-slate-100 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm">
             <span className="min-w-0 flex-1 truncate">
-                <span className="font-medium text-rose-600">{alias}</span>
+                <span className="font-medium text-rose-600 dark:text-rose-300">{alias}</span>
                 <span className="mx-2 text-slate-400">→</span>
-                <span className="font-medium text-indigo-600">{keyword}</span>
+                <span className="font-medium text-indigo-600 dark:text-indigo-300">{keyword}</span>
             </span>
             <button
                 aria-label={`Remove alias: ${alias} → ${keyword}`}
-                className="flex-shrink-0 rounded p-1 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 disabled:opacity-40"
+                className="flex-shrink-0 rounded p-1 text-slate-400 transition-colors hover:bg-rose-50 dark:hover:bg-rose-900 hover:text-rose-600 dark:hover:text-rose-300 disabled:opacity-40"
                 disabled={isDeleting}
                 onClick={onDelete}
                 type="button"
@@ -115,8 +115,8 @@ export default function VoiceAliasManager({ aliases = [], isLoading, error, mish
     };
 
     return (
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-            <h3 className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
+        <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-4">
+            <h3 className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
                 Voice Aliases
             </h3>
 
@@ -126,7 +126,7 @@ export default function VoiceAliasManager({ aliases = [], isLoading, error, mish
                     {misheardOptions.length > 0 ? (
                         <select
                             aria-label="Misheard word"
-                            className="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-800 focus:border-indigo-400 focus:outline-none focus:ring-1 focus:ring-indigo-400"
+                            className="flex-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm text-slate-800 dark:text-slate-100 focus:border-indigo-400 focus:outline-none focus:ring-1 focus:ring-indigo-400"
                             disabled={isAdding}
                             onChange={(e) => setMisheard(e.target.value)}
                             value={misheard}
@@ -139,7 +139,7 @@ export default function VoiceAliasManager({ aliases = [], isLoading, error, mish
                     ) : (
                         <input
                             aria-label="Misheard word"
-                            className="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-800 placeholder-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-1 focus:ring-indigo-400"
+                            className="flex-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-1 focus:ring-indigo-400"
                             disabled={isAdding}
                             onChange={(e) => setMisheard(e.target.value)}
                             placeholder="Misheard (e.g. Morocco)"
@@ -149,7 +149,7 @@ export default function VoiceAliasManager({ aliases = [], isLoading, error, mish
                     )}
                     <input
                         aria-label="Intended word"
-                        className="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-800 placeholder-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-1 focus:ring-indigo-400"
+                        className="flex-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-1 focus:ring-indigo-400"
                         disabled={isAdding}
                         onChange={(e) => setIntended(e.target.value)}
                         placeholder="Intended (e.g. Burako)"
@@ -165,7 +165,7 @@ export default function VoiceAliasManager({ aliases = [], isLoading, error, mish
                     </button>
                 </div>
                 {addError && (
-                    <p className="text-xs text-rose-600" role="alert">{addError}</p>
+                    <p className="text-xs text-rose-600 dark:text-rose-300" role="alert">{addError}</p>
                 )}
             </form>
 
@@ -173,7 +173,7 @@ export default function VoiceAliasManager({ aliases = [], isLoading, error, mish
             {isLoading ? (
                 <p className="text-xs text-slate-400">Loading aliases…</p>
             ) : error ? (
-                <p className="text-xs text-rose-600" role="alert">{error}</p>
+                <p className="text-xs text-rose-600 dark:text-rose-300" role="alert">{error}</p>
             ) : aliases.length === 0 ? (
                 <p className="text-xs text-slate-400">
                     No aliases yet. Add one above to train voice recognition.

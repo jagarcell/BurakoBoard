@@ -28,13 +28,13 @@ export default function Login({ status, error, canResetPassword, email: prefillE
             <Head title="Log in" />
 
             {status && (
-                <div className="mb-4 text-sm font-medium text-green-600">
+                <div className="mb-4 text-sm font-medium text-green-600 dark:text-green-300">
                     {status}
                 </div>
             )}
 
             {error && (
-                <div className="mb-4 text-sm font-medium text-red-600">
+                <div className="mb-4 text-sm font-medium text-red-600 dark:text-red-300">
                     {error}
                 </div>
             )}
@@ -83,7 +83,7 @@ export default function Login({ status, error, canResetPassword, email: prefillE
                                 setData('remember', e.target.checked)
                             }
                         />
-                        <span className="ms-2 text-sm text-gray-600">
+                        <span className="ms-2 text-sm text-gray-600 dark:text-slate-300">
                             Remember me
                         </span>
                     </label>
@@ -93,7 +93,7 @@ export default function Login({ status, error, canResetPassword, email: prefillE
                     {canResetPassword && (
                         <Link
                             href={route('password.request')}
-                            className="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                            className="rounded-md text-sm text-gray-600 dark:text-slate-300 underline hover:text-gray-900 dark:hover:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
                         >
                             Forgot your password?
                         </Link>
@@ -118,10 +118,10 @@ export default function Login({ status, error, canResetPassword, email: prefillE
             <div className="mt-6">
                 <div className="relative">
                     <div className="absolute inset-0 flex items-center">
-                        <div className="w-full border-t border-gray-300" />
+                        <div className="w-full border-t border-gray-300 dark:border-slate-700" />
                     </div>
                     <div className="relative flex justify-center text-sm">
-                        <span className="bg-white px-2 text-gray-500">
+                        <span className="bg-white dark:bg-slate-800 px-2 text-gray-500 dark:text-slate-400">
                             Or continue with
                         </span>
                     </div>

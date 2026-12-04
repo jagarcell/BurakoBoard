@@ -33,13 +33,13 @@ export default function InvitationPopup({ game, isVisible, isAccepting = false, 
             role="dialog"
             style={{ top: '16px' }}
         >
-            <div className="overflow-hidden rounded-2xl border border-amber-200 bg-white shadow-2xl ring-1 ring-amber-100">
+            <div className="overflow-hidden rounded-2xl border border-amber-200 dark:border-amber-700 bg-white dark:bg-slate-800 shadow-2xl ring-1 ring-amber-100">
                 {/* Header */}
-                <div className="flex items-center justify-between border-b border-amber-100 bg-amber-50 px-4 py-3">
+                <div className="flex items-center justify-between border-b border-amber-100 dark:border-amber-700 bg-amber-50 dark:bg-amber-900 px-4 py-3">
                     <div className="flex items-center gap-2">
                         <svg
                             aria-hidden="true"
-                            className="h-4 w-4 text-amber-500"
+                            className="h-4 w-4 text-amber-500 dark:text-amber-300"
                             fill="none"
                             stroke="currentColor"
                             strokeWidth="1.75"
@@ -51,14 +51,14 @@ export default function InvitationPopup({ game, isVisible, isAccepting = false, 
                                 strokeLinejoin="round"
                             />
                         </svg>
-                        <p className="text-sm font-semibold text-amber-800">
+                        <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">
                             New Game Invitation
                         </p>
                     </div>
 
                     <button
                         aria-label="Close invitation popup"
-                        className="rounded-full p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 focus:outline-none focus:ring-2 focus:ring-slate-300"
+                        className="rounded-full p-1 text-slate-400 transition hover:bg-slate-100 dark:hover:bg-slate-900 hover:text-slate-600 dark:hover:text-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-300"
                         onClick={onClose}
                         type="button"
                     >
@@ -83,7 +83,7 @@ export default function InvitationPopup({ game, isVisible, isAccepting = false, 
                 <div className="flex items-center gap-3 px-4 py-3">
                     <button
                         aria-label={`Accept invitation to ${game.name}`}
-                        className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-medium text-emerald-700 transition hover:bg-emerald-100 focus:outline-none focus:ring-2 focus:ring-emerald-300 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-emerald-200 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-900 px-2.5 py-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-300 transition hover:bg-emerald-100 dark:hover:bg-emerald-900 focus:outline-none focus:ring-2 focus:ring-emerald-300 disabled:cursor-not-allowed disabled:opacity-60"
                         disabled={isAccepting}
                         onClick={() => onAccept?.(game.id)}
                         type="button"
@@ -128,7 +128,7 @@ export default function InvitationPopup({ game, isVisible, isAccepting = false, 
                         {isAccepting ? 'Accepting\u2026' : 'Accept'}
                     </button>
 
-                    <span className="min-w-0 truncate text-sm text-slate-800">
+                    <span className="min-w-0 truncate text-sm text-slate-800 dark:text-slate-100">
                         {game.name}
                     </span>
                 </div>
