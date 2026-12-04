@@ -12,6 +12,9 @@ export default function ThemeToggle() {
             const nextDark = event.newValue === 'dark';
             document.documentElement.classList.toggle('dark', nextDark);
             setDark(nextDark);
+            if (event.key === THEME_KEY && ['dark', 'light'].includes(event.newValue)) {
+                setSaveError(false);
+            }
         };
         window.addEventListener('storage', syncTheme);
         return () => window.removeEventListener('storage', syncTheme);
