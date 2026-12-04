@@ -430,7 +430,7 @@ export default function TeamsCard({ selectedGame, initialTeams = [], gameSummary
                                             ) : winnerTeamId === team.id ? (
                                                 <button
                                                     aria-label={`${team.name} winner`}
-                                                    className="flex flex-shrink-0 items-center gap-1.5 rounded-full bg-yellow-400 px-3 py-1.5 text-xs font-bold text-yellow-900 dark:text-yellow-300 shadow-sm transition-transform active:scale-95"
+className="flex flex-shrink-0 items-center gap-1.5 rounded-full bg-yellow-400 px-3 py-1.5 text-xs font-bold text-yellow-900 shadow-sm transition-transform active:scale-95"
                                                     onClick={onWinnerBadgeClick ?? undefined}
                                                     type="button"
                                                 >
