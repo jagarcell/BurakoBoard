@@ -510,4 +510,29 @@ describe('PlayerOrderCard', () => {
         expect(screen.getByText('Choose who cuts in round 1. Dealer and first draw are assigned to the next sequential seats.')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Collapse player order' })).toHaveAttribute('aria-expanded', 'true');
     });
+
+    it('exposes the outer section element through sectionRef and clears it when unavailable', () => {
+        const teams = [
+            makeTeam(10, 'Team Alpha', [{ id: 1, user_id: null, display_name: 'Carlos', seat_number: 1 }]),
+            makeTeam(11, 'Team Beta', [{ id: 2, user_id: null, display_name: 'Bruno', seat_number: 2 }]),
+        ];
+        const sectionRef = vi.fn();
+
+        const { rerender } = render(
+            <PlayerOrderCard
+                gameSummary={makeGameSummary(teams)}
+                sectionRef={sectionRef}
+                selectedGame={selectedGame}
+                teams={teams}
+            />,
+        );
+
+        expect(sectionRef).toHaveBeenLastCalledWith(screen.getByLabelText('Round player order'));
+
+        rerender(
+            <PlayerOrderCard gameSummary={null} sectionRef={sectionRef} selectedGame={null} teams={[]} />,
+        );
+
+        expect(sectionRef).toHaveBeenLastCalledWith(null);
+    });
 });

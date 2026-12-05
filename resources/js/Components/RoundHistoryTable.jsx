@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useState } from 'react';
 import BaseElementsInput from '@/Components/BaseElementsInput';
 import PlayerCircle from '@/Components/PlayerCircle';
+import SectionIcon from '@/Components/SectionIcon';
 
 /**
  * Renders the round-history table with expandable scoring-detail rows and
@@ -22,6 +23,8 @@ import PlayerCircle from '@/Components/PlayerCircle';
  * @param {function}     props.onExpandRound        - (roundNumber) => void — toggles the detail row.
  * @param {function}     props.onToggleCircle       - (e, roundNumber) => void — circle toggle handler.
  * @param {function}     props.onLoadEarlier        - () => void — triggers a load-earlier-rounds fetch.
+ * @param {Function}     [props.sectionRef]         - Ref callback attached to the outer wrapper,
+ *                                                     used by SectionNavigator to scroll here.
  * @return {JSX.Element}
  *
  * Logic: Renders a scrollable table of all completed rounds. Each row shows round number
@@ -49,6 +52,7 @@ export default function RoundHistoryTable({
     onLoadEarlier,
     onSaveAmend,
     onAmendModeChange,
+    sectionRef = null,
 }) {
     const [amendModeByRound, setAmendModeByRound] = useState({});
     const [editedDraftByRound, setEditedDraftByRound] = useState({});
@@ -196,8 +200,9 @@ export default function RoundHistoryTable({
     };
 
     return (
-        <div className="px-6 py-5">
-            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.25em] text-slate-500 dark:text-slate-400">
+        <div className="px-6 py-5" ref={sectionRef}>
+            <p className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.25em] text-slate-500 dark:text-slate-400">
+                <SectionIcon className="h-4 w-4" name="history" />
                 Round History
             </p>
 

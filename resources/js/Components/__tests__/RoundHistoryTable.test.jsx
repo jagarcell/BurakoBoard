@@ -251,4 +251,12 @@ describe('RoundHistoryTable', () => {
             );
         });
     });
+
+    it('attaches the outer wrapper element to sectionRef', () => {
+        const sectionRef = vi.fn();
+
+        render(<RoundHistoryTable {...baseProps} sectionRef={sectionRef} />);
+
+        expect(sectionRef).toHaveBeenCalledWith(screen.getByText('Round History').parentElement);
+    });
 });

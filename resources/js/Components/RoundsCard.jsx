@@ -23,13 +23,14 @@ import PlayerCircle from '@/Components/PlayerCircle';
 import PrimaryButton from '@/Components/PrimaryButton';
 import Modal from '@/Components/Modal';
 import SecondaryButton from '@/Components/SecondaryButton';
+import SectionIcon from '@/Components/SectionIcon';
 import useWinnerSound from '@/hooks/useWinnerSound';
 import useScoringAlerts from '@/hooks/useScoringAlerts';
 
 const EMPTY_ROUNDS = [];
 const EMPTY_TEAMS = [];
 
-export default function RoundsCard({ selectedGame, initialTeams = EMPTY_TEAMS, initialRounds = EMPTY_ROUNDS, initialHasMoreRounds = false, initialTotalRounds = 0, onRoundRecorded, isFetching = false, hasTwoTeams = false, hasCutter = true, roundRoles = [] }) {
+export default function RoundsCard({ selectedGame, initialTeams = EMPTY_TEAMS, initialRounds = EMPTY_ROUNDS, initialHasMoreRounds = false, initialTotalRounds = 0, onRoundRecorded, isFetching = false, hasTwoTeams = false, hasCutter = true, roundRoles = [], sectionRef = null, historySectionRef = null }) {
     const [collapsed, setCollapsed] = useState(true);
     const [teams, setTeams] = useState(initialTeams);
     const playerCount = teams.reduce(
@@ -1117,11 +1118,12 @@ export default function RoundsCard({ selectedGame, initialTeams = EMPTY_TEAMS, i
     })();
 
     return (
-        <section className="overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-[0_20px_60px_-45px_rgba(15,23,42,0.45)]">
+        <section className="overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-[0_20px_60px_-45px_rgba(15,23,42,0.45)]" ref={sectionRef}>
             <div className="border-b border-slate-100 dark:border-slate-700 bg-[radial-gradient(circle_at_top_left,_rgba(99,102,241,0.14),_transparent_38%),linear-gradient(135deg,_#f8fafc_0%,_#ffffff_56%,_#eef2ff_100%)] dark:bg-none dark:bg-slate-800 px-6 py-6">
                 <div className="flex items-start justify-between">
                     <div className="max-w-2xl space-y-2">
-                        <p className="text-xs font-semibold uppercase tracking-[0.35em] text-slate-500 dark:text-slate-400">
+                        <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.35em] text-slate-500 dark:text-slate-400">
+                            <SectionIcon className="h-4 w-4" name="scoring" />
                             Rounds &amp; Scoring
                         </p>
                         {!collapsed && (
@@ -1548,6 +1550,7 @@ export default function RoundsCard({ selectedGame, initialTeams = EMPTY_TEAMS, i
                         circleButtonRect={circleButtonRect}
                         hasMoreRounds={hasMoreRounds}
                         isLoadingMoreRounds={isLoadingMoreRounds}
+                        sectionRef={historySectionRef}
                         onExpandRound={(roundNumber) =>
                             setExpandedRound((prev) => {
                                 if (isHistoryAmendLocked) return prev;

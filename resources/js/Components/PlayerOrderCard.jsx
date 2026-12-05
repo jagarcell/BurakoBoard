@@ -1,5 +1,6 @@
 import api from '@/api/client';
 import { useState } from 'react';
+import SectionIcon from '@/Components/SectionIcon';
 
 /**
  * Tailwind colour classes for each round role chip, mirroring PlayerCircle's ROLE_COLORS.
@@ -25,6 +26,8 @@ const ROLE_CHIP_COLORS = {
  * @param {Object}   props.gameSummary    - Full game summary including round_roles and game meta.
  * @param {Function} props.onTeamsChange  - Callback invoked with (newTeams, newSummary) after
  *                                          the cutter is updated via the API.
+ * @param {Function} [props.sectionRef]   - Ref callback attached to the outer section element,
+ *                                          used by SectionNavigator to scroll here.
  * @return {JSX.Element|null} The card section, or null when not applicable.
  *
  * Logic: Derives all display values (active round, cutter candidates, current roles) from the
@@ -32,7 +35,7 @@ const ROLE_CHIP_COLORS = {
  * style of the other board cards. Returns null when the game is not in progress, when the two
  * teams have different player counts, or when there is no active round to display.
  */
-export default function PlayerOrderCard({ selectedGame, teams = [], gameSummary = null, onTeamsChange }) {
+export default function PlayerOrderCard({ selectedGame, teams = [], gameSummary = null, onTeamsChange, sectionRef = null }) {
     const [cutterError, setCutterError] = useState('');
     const [isPickingRandomCutter, setIsPickingRandomCutter] = useState(false);
     const [collapsed, setCollapsed] = useState(false);
@@ -160,11 +163,13 @@ export default function PlayerOrderCard({ selectedGame, teams = [], gameSummary 
         <section
             aria-label="Round player order"
             className="overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-[0_20px_60px_-45px_rgba(15,23,42,0.45)]"
+            ref={sectionRef}
         >
             <div className="border-b border-slate-100 dark:border-slate-700 bg-[radial-gradient(circle_at_top_left,_rgba(99,102,241,0.14),_transparent_38%),linear-gradient(135deg,_#f8fafc_0%,_#ffffff_56%,_#eef2ff_100%)] dark:bg-none dark:bg-slate-800 px-6 py-6">
                 <div className="flex items-start justify-between">
                     <div>
-                        <p className="text-xs font-semibold uppercase tracking-[0.35em] text-slate-500 dark:text-slate-400">
+                        <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.35em] text-slate-500 dark:text-slate-400">
+                            <SectionIcon className="h-4 w-4" name="playerOrder" />
                             Player Order
                         </p>
                         {!collapsed && (

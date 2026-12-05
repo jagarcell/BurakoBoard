@@ -2374,4 +2374,15 @@ describe('TeamsCard', () => {
         });
     });
 
+    it('attaches the outer section element to sectionRef', async () => {
+        setupGetMocks();
+
+        const sectionRef = vi.fn();
+        render(<TeamsCard initialTeams={[]} sectionRef={sectionRef} selectedGame={selectedGame} />);
+
+        await screen.findByText('Teams');
+
+        expect(sectionRef).toHaveBeenLastCalledWith(expect.any(HTMLElement));
+    });
+
 });

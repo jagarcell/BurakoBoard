@@ -3090,5 +3090,39 @@ describe('RoundsCard', () => {
         });
     });
 
+    describe('section navigator refs', () => {
+        it('exposes the card and history section elements through sectionRef/historySectionRef', async () => {
+            const sectionRef = vi.fn();
+            const historySectionRef = vi.fn();
+
+            render(
+                <RoundsCard
+                    historySectionRef={historySectionRef}
+                    initialRounds={[round1]}
+                    initialTeams={[teamA, teamB]}
+                    sectionRef={sectionRef}
+                    selectedGame={selectedGame}
+                />,
+            );
+
+            await screen.findByText('Round History');
+
+            expect(sectionRef).toHaveBeenCalledWith(expect.any(HTMLElement));
+            expect(historySectionRef).toHaveBeenLastCalledWith(
+                screen.getByText('Round History').parentElement,
+            );
+        });
+
+        it('clears the history sectionRef when no game is selected', async () => {
+            const historySectionRef = vi.fn();
+
+            render(<RoundsCard historySectionRef={historySectionRef} selectedGame={null} />);
+
+            await screen.findByText('Select a game above to record rounds.');
+
+            expect(historySectionRef).not.toHaveBeenCalledWith(expect.any(HTMLElement));
+        });
+    });
+
 });
 

@@ -5,6 +5,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import GameCard from '@/Components/GameCard';
 import PlayerOrderCard from '@/Components/PlayerOrderCard';
 import RoundsCard from '@/Components/RoundsCard';
+import SectionIcon from '@/Components/SectionIcon';
+import SectionNavigator from '@/Components/SectionNavigator';
 import TeamsCard from '@/Components/TeamsCard';
 import useConfetti from '@/hooks/useConfetti';
 import useWinnerSound from '@/hooks/useWinnerSound';
@@ -21,6 +23,12 @@ export default function Dashboard() {
     const [gameSummary, setGameSummary] = useState(null);
     const [scoreUpdate, setScoreUpdate] = useState(null);
     const [isFetching, setIsFetching] = useState(false);
+
+    const [gameSection, setGameSection] = useState(null);
+    const [teamsSection, setTeamsSection] = useState(null);
+    const [playerOrderSection, setPlayerOrderSection] = useState(null);
+    const [roundsSection, setRoundsSection] = useState(null);
+    const [historySection, setHistorySection] = useState(null);
 
     const { unlock: unlockBadgeSound, play: playBadgeSound } = useWinnerSound();
     const { fire: fireConfetti, burst: burstConfetti } = useConfetti();
@@ -185,7 +193,8 @@ export default function Dashboard() {
     return (
         <AuthenticatedLayout
             header={
-                <h2 className="text-xl font-semibold leading-tight text-gray-800 dark:text-slate-100">
+                <h2 className="flex items-center gap-2 text-xl font-semibold leading-tight text-gray-800 dark:text-slate-100">
+                    <SectionIcon name="home" />
                     Dashboard
                 </h2>
             }
@@ -197,6 +206,7 @@ export default function Dashboard() {
                     <GameCard
                         onGameSelect={setSelectedGame}
                         preselectedGameId={preselectedGameId}
+                        sectionRef={setGameSection}
                         selectedGameStatus={selectedGame ? { id: selectedGame.id, status: selectedGame.status } : null}
                     />
 
@@ -207,12 +217,14 @@ export default function Dashboard() {
                         onTeamsChange={handleTeamsChange}
                         onWinnerBadgeClick={handleWinnerBadgeClick}
                         scoreUpdate={scoreUpdate}
+                        sectionRef={setTeamsSection}
                         selectedGame={selectedGame}
                     />
 
                     <PlayerOrderCard
                         gameSummary={gameSummary}
                         onTeamsChange={handleTeamsChange}
+                        sectionRef={setPlayerOrderSection}
                         selectedGame={selectedGame}
                         teams={initialTeams}
                     />
@@ -224,13 +236,26 @@ export default function Dashboard() {
                         initialHasMoreRounds={initialHasMoreRounds}
                         initialTotalRounds={initialTotalRounds}
                         roundRoles={initialRoundRoles}
+                        historySectionRef={setHistorySection}
                         initialTeams={initialTeams}
                         isFetching={isFetching}
                         onRoundRecorded={handleRoundRecorded}
+                        sectionRef={setRoundsSection}
                         selectedGame={selectedGame}
                     />
                 </div>
             </div>
+
+            <SectionNavigator
+                sections={[
+                    { name: 'home', label: 'Home', target: null },
+                    { name: 'game', label: 'Game Hub', target: gameSection },
+                    { name: 'teams', label: 'Teams', target: teamsSection },
+                    { name: 'playerOrder', label: 'Player Order', target: playerOrderSection },
+                    { name: 'scoring', label: 'Rounds & Scoring', target: roundsSection },
+                    { name: 'history', label: 'Round History', target: historySection },
+                ]}
+            />
         </AuthenticatedLayout>
     );
 }

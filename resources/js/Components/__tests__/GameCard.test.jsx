@@ -2424,5 +2424,15 @@ describe('GameCard', () => {
         expect(screen.queryByRole('button', { name: /view rematch history/i })).not.toBeInTheDocument();
     });
 
+    it('attaches the outer section element to sectionRef', async () => {
+        const sectionRef = vi.fn();
+
+        render(<GameCard onGameSelect={vi.fn()} sectionRef={sectionRef} />);
+
+        await screen.findByText('Game Hub');
+
+        expect(sectionRef).toHaveBeenLastCalledWith(expect.any(HTMLElement));
+    });
+
 });
 
