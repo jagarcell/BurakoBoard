@@ -442,10 +442,10 @@ export default function AddEditTeamModal({
             <Modal maxWidth="lg" onClose={handleClose} show={isOpen}>
                 <form className="space-y-6 p-6" onSubmit={handleSubmit}>
                     <div className="space-y-2">
-                        <h4 className="text-lg font-semibold text-slate-900">
+                        <h4 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
                             {editingTeam ? 'Edit team' : 'Create a team'}
                         </h4>
-                        <p className="text-sm text-slate-600">
+                        <p className="text-sm text-slate-600 dark:text-slate-300">
                             {editingTeam
                                 ? 'Update the team name or add more players.'
                                 : 'Enter a team name and add the players who will compete.'}
@@ -495,8 +495,8 @@ export default function AddEditTeamModal({
                         />
                     ) : null}
 
-                    <div className="space-y-3 rounded-xl border border-slate-200 p-4">
-                        <p className="text-xs font-semibold uppercase tracking-[0.25em] text-slate-500">
+                    <div className="space-y-3 rounded-xl border border-slate-200 dark:border-slate-700 p-4">
+                        <p className="text-xs font-semibold uppercase tracking-[0.25em] text-slate-500 dark:text-slate-400">
                             {editingTeam ? 'Add more players' : 'Add players'}
                         </p>
 
@@ -504,7 +504,7 @@ export default function AddEditTeamModal({
                             <InputLabel htmlFor="player-user" value="Registered user (optional)" />
                             <select
                                 id="player-user"
-                                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-200"
+                                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 text-sm text-slate-900 dark:text-slate-100 shadow-sm focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-200"
                                 onChange={(event) => handleUserSelect(event.target.value)}
                                 value={playerInput.userId}
                             >
@@ -588,20 +588,20 @@ export default function AddEditTeamModal({
                                                 }
                                             }}
                                             className={[
-                                                'flex items-center justify-between rounded-lg px-3 py-2 text-sm text-slate-700 transition select-none cursor-grab active:cursor-grabbing',
+                                                'flex items-center justify-between rounded-lg px-3 py-2 text-sm text-slate-700 dark:text-slate-200 transition select-none cursor-grab active:cursor-grabbing',
                                                 draggedNewIndex === index
-                                                    ? 'opacity-40 bg-slate-100 ring-2 ring-inset ring-slate-300'
+                                                    ? 'opacity-40 bg-slate-100 dark:bg-slate-900 ring-2 ring-inset ring-slate-300'
                                                     : dragOverNewIndex === index
-                                                        ? 'bg-indigo-50 ring-2 ring-inset ring-indigo-400'
-                                                        : 'bg-slate-50',
-                                                touchingNewIndex === index ? 'opacity-40 bg-slate-100 ring-2 ring-inset ring-slate-300' : '',
+                                                        ? 'bg-indigo-50 dark:bg-indigo-900 ring-2 ring-inset ring-indigo-400'
+                                                        : 'bg-slate-50 dark:bg-slate-800',
+                                                touchingNewIndex === index ? 'opacity-40 bg-slate-100 dark:bg-slate-900 ring-2 ring-inset ring-slate-300' : '',
                                             ].join(' ')}
                                         >
                                             <div className="flex min-w-0 items-center gap-2">
                                                 {projectedSeat != null ? (
                                                     <span
                                                         aria-label={`Seat ${projectedSeat}`}
-                                                        className="flex flex-shrink-0 items-center justify-center rounded-full bg-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-500"
+                                                        className="flex flex-shrink-0 items-center justify-center rounded-full bg-slate-200 dark:bg-slate-700 px-2 py-0.5 text-xs font-semibold text-slate-500 dark:text-slate-400"
                                                     >
                                                         Seat {projectedSeat}
                                                     </span>
@@ -622,7 +622,7 @@ export default function AddEditTeamModal({
                                                 </svg>
                                                 <button
                                                     aria-label={`Remove ${player.name}`}
-                                                    className="ml-1 text-slate-400 hover:text-red-500"
+                                                    className="ml-1 text-slate-400 hover:text-red-500 dark:hover:text-red-300"
                                                     onClick={() => removePlayer(index)}
                                                     type="button"
                                                 >
@@ -656,11 +656,11 @@ export default function AddEditTeamModal({
                     style={{ transform: `translate(calc(${touchGhostPos.x}px - 50%), calc(${touchGhostPos.y}px - 100% - 8px)) scale(1.1)` }}
                 >
                     <div
-                        className="flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-sm text-slate-700 shadow-2xl ring-2 ring-inset ring-indigo-400 opacity-90"
+                        className="flex items-center gap-2 rounded-lg bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-700 dark:text-slate-200 shadow-2xl ring-2 ring-inset ring-indigo-400 opacity-90"
                         style={touchGhostWidth ? { width: touchGhostWidth } : undefined}
                     >
                         {ghostPlayer.seat_number != null && (
-                            <span className="flex flex-shrink-0 items-center justify-center rounded-full bg-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-500">
+                            <span className="flex flex-shrink-0 items-center justify-center rounded-full bg-slate-200 dark:bg-slate-700 px-2 py-0.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
                                 Seat {ghostPlayer.seat_number}
                             </span>
                         )}
@@ -676,7 +676,7 @@ export default function AddEditTeamModal({
                     style={{ transform: `translate(calc(${touchGhostPos.x}px - 50%), calc(${touchGhostPos.y}px - 100% - 8px)) scale(1.1)` }}
                 >
                     <div
-                        className="flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-sm text-slate-700 shadow-2xl ring-2 ring-inset ring-indigo-400 opacity-90"
+                        className="flex items-center gap-2 rounded-lg bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-700 dark:text-slate-200 shadow-2xl ring-2 ring-inset ring-indigo-400 opacity-90"
                         style={touchGhostWidth ? { width: touchGhostWidth } : undefined}
                     >
                         <span>{ghostNewPlayer.name}</span>

@@ -17,9 +17,9 @@ const ROLE_LABELS = {
  * @type {Record<string, string>}
  */
 const ROLE_COLORS = {
-    cutter: 'bg-blue-100 text-blue-700 border-blue-200',
-    dealer: 'bg-amber-100 text-amber-700 border-amber-200',
-    first_draw: 'bg-green-100 text-green-700 border-green-200',
+    cutter: 'bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-700',
+    dealer: 'bg-amber-100 dark:bg-amber-900 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-700',
+    first_draw: 'bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 border-green-200 dark:border-green-700',
 };
 
 /**
@@ -223,11 +223,11 @@ export default function PlayerCircle({ players, roundRoles, roundNumber, isOpen 
 
                 {/* Centre badge */}
                 <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="flex h-16 w-16 flex-col items-center justify-center rounded-full border border-indigo-100 bg-indigo-50 shadow-sm">
+                    <div className="flex h-16 w-16 flex-col items-center justify-center rounded-full border border-indigo-100 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-900 shadow-sm">
                         <span className="text-[9px] font-semibold uppercase tracking-widest text-indigo-300">
                             Round
                         </span>
-                        <span className="text-xl font-bold leading-tight text-indigo-600">
+                        <span className="text-xl font-bold leading-tight text-indigo-600 dark:text-indigo-300">
                             {roundNumber ?? '—'}
                         </span>
                     </div>
@@ -245,11 +245,11 @@ export default function PlayerCircle({ players, roundRoles, roundNumber, isOpen 
                         }}
                     >
                         {/* Name + seat chip */}
-                        <div className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 shadow-sm">
-                            <span className="text-[10px] font-bold leading-none text-indigo-500">
+                        <div className="flex items-center gap-1.5 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1 shadow-sm">
+                            <span className="text-[10px] font-bold leading-none text-indigo-500 dark:text-indigo-300">
                                 #{player.seat_number}
                             </span>
-                            <span className="max-w-[78px] truncate text-xs font-medium leading-none text-slate-700">
+                            <span className="max-w-[78px] truncate text-xs font-medium leading-none text-slate-700 dark:text-slate-200">
                                 {player.display_name}
                             </span>
                         </div>

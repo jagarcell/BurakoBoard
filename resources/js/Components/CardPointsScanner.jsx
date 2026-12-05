@@ -154,7 +154,7 @@ export default function CardPointsScanner({ label, onApply, onCancel }) {
 
                 {!loading && !error && groups.map(([pts, ranks]) => (
                     <div key={pts}>
-                        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                             {pts} {pts === 1 ? 'pt' : 'pts'} each
                         </p>
                         <div className="space-y-2">
@@ -185,7 +185,7 @@ export default function CardPointsScanner({ label, onApply, onCancel }) {
                     {totalPoints > 0 && (
                         <button
                             aria-label="Clear selection"
-                            className="text-xs text-slate-500 underline hover:text-slate-300 focus:outline-none"
+                            className="text-xs text-slate-500 dark:text-slate-400 underline hover:text-slate-300 focus:outline-none"
                             onClick={clear}
                             type="button"
                         >

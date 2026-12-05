@@ -54,7 +54,7 @@ export default function VoiceMicButton({ isListening, isSupported, isReady = fal
                 <span
                     aria-live="polite"
                     className={`text-xs font-medium ${
-                        feedback.ok ? 'text-green-600' : 'text-red-500'
+                        feedback.ok ? 'text-green-600 dark:text-green-300' : 'text-red-500 dark:text-red-300'
                     }`}
                     title={feedback.message}
                 >
@@ -65,7 +65,7 @@ export default function VoiceMicButton({ isListening, isSupported, isReady = fal
             {showReadyHint && (
                 <span
                     aria-live="polite"
-                    className="text-xs font-medium text-indigo-500 animate-pulse"
+                    className="text-xs font-medium text-indigo-500 dark:text-indigo-300 animate-pulse"
                     data-testid="speak-now-hint"
                 >
                     Speak now...
@@ -104,8 +104,8 @@ export default function VoiceMicButton({ isListening, isSupported, isReady = fal
                 aria-pressed={isListening}
                 className={`inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors ${
                     isListening
-                        ? 'bg-green-100 text-green-600'
-                        : 'text-slate-400 hover:bg-indigo-100 hover:text-indigo-600'
+                        ? 'bg-green-100 dark:bg-green-900 text-green-600 dark:text-green-300'
+                        : 'text-slate-400 hover:bg-indigo-100 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-300'
                 }`}
                 onClick={onToggle}
                 type="button"

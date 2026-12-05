@@ -15,6 +15,14 @@
 
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
+        <script>
+            try {
+                document.documentElement.classList.toggle('dark', localStorage.getItem('burakoboard-theme') === 'dark');
+            } catch (error) {
+                console.warn('Could not load theme preference', { error });
+            }
+        </script>
+
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />

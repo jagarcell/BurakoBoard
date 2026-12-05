@@ -27,10 +27,10 @@ export default function CreateGameModal({ isOpen, onClose, isRematch, form, erro
         <Modal maxWidth="lg" onClose={onClose} show={isOpen}>
             <form className="space-y-6 p-6" onSubmit={onSubmit}>
                 <div className="space-y-2">
-                    <h4 className="text-lg font-semibold text-slate-900">
+                    <h4 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
                         {isRematch ? 'Start a rematch' : 'Create a new game'}
                     </h4>
-                    <p className="text-sm text-slate-600">
+                    <p className="text-sm text-slate-600 dark:text-slate-300">
                         {isRematch
                             ? 'Adjust the game name and winning score if needed. The same teams and player order will carry over.'
                             : 'Enter the game name and the score required to declare a winner.'}

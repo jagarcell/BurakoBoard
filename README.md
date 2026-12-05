@@ -12,6 +12,9 @@ BurakoBoard digitises the full lifecycle of a Buraco card-game session: from cre
 
 ## App Capabilities & Workflow
 
+### Appearance
+Use the theme toggle at the top right to switch between light and dark mode. The choice is saved on the current browser and device.
+
 ### Game Lifecycle
 1. **Create a game** — An authenticated user names the game and sets a target-points threshold. The creator is automatically enrolled as the game owner.
 2. **Invite players** — The owner searches for registered users and sends email invitations; recipients accept or ignore invitations from their notification bell.

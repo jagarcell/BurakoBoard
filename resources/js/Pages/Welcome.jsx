@@ -1,4 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
+import ThemeToggle from '@/Components/ThemeToggle';
 
 export default function Welcome({ auth, laravelVersion, phpVersion }) {
     const handleImageError = () => {
@@ -38,6 +39,7 @@ export default function Welcome({ auth, laravelVersion, phpVersion }) {
                                 </svg>
                             </div>
                             <nav className="-mx-3 flex flex-1 justify-end">
+                                <ThemeToggle />
                                 {auth.user ? (
                                     <Link
                                         href={route('dashboard')}

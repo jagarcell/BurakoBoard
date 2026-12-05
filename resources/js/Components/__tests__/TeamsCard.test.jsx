@@ -415,7 +415,7 @@ describe('TeamsCard', () => {
             expect(screen.queryByText('Create a team')).not.toBeInTheDocument(),
         );
 
-        expect(screen.getByText('Team Alpha')).toBeInTheDocument();
+        expect(await screen.findByText('Team Alpha')).toBeInTheDocument();
     });
 
     it('creates a team with a free-form player name', async () => {

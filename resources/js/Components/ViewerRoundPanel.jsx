@@ -54,9 +54,9 @@ export default function ViewerRoundPanel({
     const [activeTeamTab, setActiveTeamTab] = useState(teams[0]?.id ?? null);
 
     return (
-        <div className="border-b border-slate-100 px-6 py-5">
+        <div className="border-b border-slate-100 dark:border-slate-700 px-6 py-5">
             <div className="mb-4 flex items-center justify-between">
-                <p className="text-xs font-semibold uppercase tracking-[0.25em] text-slate-500">
+                <p className="text-xs font-semibold uppercase tracking-[0.25em] text-slate-500 dark:text-slate-400">
                     Round {nextRound}
                 </p>
                 <div className="flex items-center gap-1">
@@ -66,7 +66,7 @@ export default function ViewerRoundPanel({
                         className={`inline-flex h-6 w-6 items-center justify-center rounded-full transition-colors ${
                             activeCircleRound === nextRound
                                 ? 'bg-indigo-600 text-white hover:bg-indigo-700'
-                                : 'text-slate-400 hover:bg-indigo-100 hover:text-indigo-600'
+                                : 'text-slate-400 hover:bg-indigo-100 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-300'
                         }`}
                         onClick={(e) => onToggleCircle(e, nextRound)}
                         type="button"
@@ -83,14 +83,14 @@ export default function ViewerRoundPanel({
                     </button>
                     <span
                         aria-label="Receiving live score updates"
-                        className={`inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-600 transition-opacity duration-300 ${isCreatorLive ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+                        className={`inline-flex items-center gap-1.5 rounded-full bg-indigo-50 dark:bg-indigo-900 px-2.5 py-1 text-xs font-medium text-indigo-600 dark:text-indigo-300 transition-opacity duration-300 ${isCreatorLive ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
                     >
                         <span aria-hidden="true" className="h-1.5 w-1.5 animate-pulse rounded-full bg-indigo-500" />
                         Live
                     </span>
                 </div>
-                {alertError && <p role="alert" className="mb-3 text-sm text-red-700">{alertError}</p>}
-                {alertNotice && <p role="status" className="mb-3 text-sm text-emerald-700">{alertNotice}</p>}
+                {alertError && <p role="alert" className="mb-3 text-sm text-red-700 dark:text-red-300">{alertError}</p>}
+                {alertNotice && <p role="status" className="mb-3 text-sm text-emerald-700 dark:text-emerald-300">{alertNotice}</p>}
             </div>
 
             {(activeCircleRound === nextRound || closingCircleRound === nextRound) && (
@@ -119,18 +119,18 @@ export default function ViewerRoundPanel({
                             const bothPos = partialScore > 0 && otherPartial !== null && otherPartial > 0;
                             const partialChipCls =
                                 partialScore < 0
-                                    ? 'bg-red-100 text-red-800'
+                                    ? 'bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-300'
                                     : partialScore === 0
-                                        ? 'bg-[bisque] text-green-700'
+                                        ? 'bg-[bisque] dark:bg-green-900 text-green-700 dark:text-green-300'
                                         : bothPos && partialScore < otherPartial
-                                            ? 'bg-yellow-100 text-yellow-800'
-                                            : 'bg-green-100 text-green-800';
+                                            ? 'bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-300'
+                                            : 'bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-300';
                             const roundChipCls =
                                 roundScore < 0
-                                    ? 'bg-red-100 text-red-800'
+                                    ? 'bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-300'
                                     : roundScore === 0
-                                        ? 'bg-slate-100 text-slate-600'
-                                        : 'bg-indigo-100 text-indigo-800';
+                                        ? 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300'
+                                        : 'bg-indigo-100 dark:bg-indigo-900 text-indigo-800 dark:text-indigo-300';
                             const isActive = activeTeamTab === team.id;
                             return (
                                 <button
@@ -139,13 +139,13 @@ export default function ViewerRoundPanel({
                                     aria-label={`Show ${team.name} score inputs`}
                                     className={`rounded-2xl border p-3 text-left transition-all ${
                                         isActive
-                                            ? 'border-indigo-400 bg-indigo-50 ring-2 ring-indigo-300'
-                                            : 'border-slate-100 bg-slate-50/60 hover:border-slate-300'
+                                            ? 'border-indigo-400 bg-indigo-50 dark:bg-indigo-900 ring-2 ring-indigo-300'
+                                            : 'border-slate-100 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/60 hover:border-slate-300 dark:hover:border-slate-700'
                                     }`}
                                     onClick={() => setActiveTeamTab(team.id)}
                                     type="button"
                                 >
-                                    <p className="mb-1.5 text-sm font-semibold text-slate-700 truncate">
+                                    <p className="mb-1.5 text-sm font-semibold text-slate-700 dark:text-slate-200 truncate">
                                         {team.name}
                                     </p>
                                     <div className="flex flex-wrap items-center gap-1.5">
@@ -163,7 +163,7 @@ export default function ViewerRoundPanel({
                                                 <>
                                                     <span className="text-xs font-medium text-slate-400">Rem:</span>
                                                     <span
-                                                        className="inline-flex items-center rounded-full bg-sky-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-sky-700"
+                                                        className="inline-flex items-center rounded-full bg-sky-100 dark:bg-sky-900 px-2 py-0.5 text-xs font-semibold tabular-nums text-sky-700 dark:text-sky-300"
                                                         title="Points remaining to reach the game goal"
                                                     >
                                                         -{rem}
@@ -191,23 +191,23 @@ export default function ViewerRoundPanel({
                                 otherPartial > 0;
                             const partialChipCls =
                                 partialScore < 0
-                                    ? 'bg-red-100 text-red-800'
+                                    ? 'bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-300'
                                     : partialScore === 0
-                                        ? 'bg-[bisque] text-green-700'
+                                        ? 'bg-[bisque] dark:bg-green-900 text-green-700 dark:text-green-300'
                                         : bothPos && partialScore < otherPartial
-                                            ? 'bg-yellow-100 text-yellow-800'
-                                            : 'bg-green-100 text-green-800';
+                                            ? 'bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-300'
+                                            : 'bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-300';
                             const roundChipCls =
                                 roundScore < 0
-                                    ? 'bg-red-100 text-red-800'
+                                    ? 'bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-300'
                                     : roundScore === 0
-                                        ? 'bg-slate-100 text-slate-600'
-                                        : 'bg-indigo-100 text-indigo-800';
+                                        ? 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300'
+                                        : 'bg-indigo-100 dark:bg-indigo-900 text-indigo-800 dark:text-indigo-300';
 
                             return (
-                                <div key={team.id} className={`rounded-2xl border border-slate-100 bg-slate-50/60 p-4 ${activeTeamTab !== team.id ? 'hidden sm:block' : ''}`}>
+                                <div key={team.id} className={`rounded-2xl border border-slate-100 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/60 p-4 ${activeTeamTab !== team.id ? 'hidden sm:block' : ''}`}>
                                     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                                        <p className="text-sm font-semibold text-slate-700">
+                                        <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
                                             {team.name}
                                         </p>
                                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -235,7 +235,7 @@ export default function ViewerRoundPanel({
                                                     <div className="flex items-center gap-1.5">
                                                         <span className="text-xs font-medium text-slate-400">Rem:</span>
                                                         <span
-                                                            className="inline-flex items-center rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-sky-700"
+                                                            className="inline-flex items-center rounded-full bg-sky-100 dark:bg-sky-900 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-sky-700 dark:text-sky-300"
                                                             title="Points remaining to reach the game goal"
                                                         >
                                                             -{rem}

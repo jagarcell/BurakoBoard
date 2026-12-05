@@ -1116,16 +1116,16 @@ export default function RoundsCard({ selectedGame, initialTeams = EMPTY_TEAMS, i
     })();
 
     return (
-        <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_20px_60px_-45px_rgba(15,23,42,0.45)]">
-            <div className="border-b border-slate-100 bg-[radial-gradient(circle_at_top_left,_rgba(99,102,241,0.14),_transparent_38%),linear-gradient(135deg,_#f8fafc_0%,_#ffffff_56%,_#eef2ff_100%)] px-6 py-6">
+        <section className="overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-[0_20px_60px_-45px_rgba(15,23,42,0.45)]">
+            <div className="border-b border-slate-100 dark:border-slate-700 bg-[radial-gradient(circle_at_top_left,_rgba(99,102,241,0.14),_transparent_38%),linear-gradient(135deg,_#f8fafc_0%,_#ffffff_56%,_#eef2ff_100%)] dark:bg-none dark:bg-slate-800 px-6 py-6">
                 <div className="max-w-2xl space-y-2">
-                    <p className="text-xs font-semibold uppercase tracking-[0.35em] text-slate-500">
+                    <p className="text-xs font-semibold uppercase tracking-[0.35em] text-slate-500 dark:text-slate-400">
                         Rounds &amp; Scoring
                     </p>
-                    <h3 className="text-2xl font-semibold text-slate-900">
+                    <h3 className="text-2xl font-semibold text-slate-900 dark:text-slate-100">
                         Record scores and track round history.
                     </h3>
-                    <p className="text-sm text-slate-600">
+                    <p className="text-sm text-slate-600 dark:text-slate-300">
                         Enter each team&apos;s score after every round to keep
                         the scoreboard up to date.
                     </p>
@@ -1156,8 +1156,8 @@ export default function RoundsCard({ selectedGame, initialTeams = EMPTY_TEAMS, i
             ) : (
                 <>
                     {gameStatus === 'finished' ? (
-                        <div className="border-b border-slate-100 px-6 py-5">
-                            <p className="text-sm font-medium text-slate-500">
+                        <div className="border-b border-slate-100 dark:border-slate-700 px-6 py-5">
+                            <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
                                 This game has concluded — no further rounds can be recorded.
                             </p>
                         </div>
@@ -1183,16 +1183,16 @@ export default function RoundsCard({ selectedGame, initialTeams = EMPTY_TEAMS, i
                             alertNotice={scoringAlertNotice}
                         />
                     ) : (
-                        <div className="relative border-b border-slate-100 px-6 py-5">
+                        <div className="relative border-b border-slate-100 dark:border-slate-700 px-6 py-5">
                             {/* In-progress overlay — shown while the round POST is in flight */}
                             {isSaving && (
-                                <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/90 backdrop-blur-[2px]">
+                                <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/90 dark:bg-slate-800/90 backdrop-blur-[2px]">
                                     <CardSpinner message="Recording…" />
                                 </div>
                             )}
 
                             <div className="mb-4 flex items-center justify-between">
-                                <p className="text-xs font-semibold uppercase tracking-[0.25em] text-slate-500">
+                                <p className="text-xs font-semibold uppercase tracking-[0.25em] text-slate-500 dark:text-slate-400">
                                     Round {nextRound}
                                 </p>
                                 <div className="flex items-center gap-1">
@@ -1211,7 +1211,7 @@ export default function RoundsCard({ selectedGame, initialTeams = EMPTY_TEAMS, i
                                             className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
                                                 showAliasManager
                                                     ? 'bg-indigo-600 text-white hover:bg-indigo-700'
-                                                    : 'text-slate-400 hover:bg-indigo-100 hover:text-indigo-600'
+                                                    : 'text-slate-400 hover:bg-indigo-100 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-300'
                                             }`}
                                             onClick={() => setShowAliasManager((v) => !v)}
                                             type="button"
@@ -1227,7 +1227,7 @@ export default function RoundsCard({ selectedGame, initialTeams = EMPTY_TEAMS, i
                                     className={`inline-flex h-6 w-6 items-center justify-center rounded-full transition-colors ${
                                         activeCircleRound === nextRound
                                             ? 'bg-indigo-600 text-white hover:bg-indigo-700'
-                                            : 'text-slate-400 hover:bg-indigo-100 hover:text-indigo-600'
+                                            : 'text-slate-400 hover:bg-indigo-100 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-300'
                                     }`}
                                     onClick={(e) => toggleCircle(e, nextRound)}
                                     type="button"
@@ -1245,7 +1245,7 @@ export default function RoundsCard({ selectedGame, initialTeams = EMPTY_TEAMS, i
                                 </div>
                             </div>
                             {scoringAlerts.length > 0 && (
-                                <div role="status" className="mb-3 text-sm text-red-700">
+                                <div role="status" className="mb-3 text-sm text-red-700 dark:text-red-300">
                                     <p>Acknowledge every highlighted input before recording the round.</p>
                                     {scoringAlerts.map((alert) => {
                                         const team = teams.find((item) => item.id === alert.team_id);
@@ -1255,7 +1255,7 @@ export default function RoundsCard({ selectedGame, initialTeams = EMPTY_TEAMS, i
                                             <button
                                                 key={alert.id}
                                                 type="button"
-                                                className="mr-2 mt-1 rounded border border-red-300 px-2 py-1 text-xs"
+                                                className="mr-2 mt-1 rounded border border-red-300 dark:border-red-700 px-2 py-1 text-xs"
                                                 onClick={() => acknowledgeScoringAlert(alert.team_id, alert.input_key)}
                                             >
                                                 Acknowledge {team?.name ?? `Team ${alert.team_id}`} — {label}{alert.input_key.endsWith(':2') ? ' 2' : ''}
@@ -1306,17 +1306,17 @@ export default function RoundsCard({ selectedGame, initialTeams = EMPTY_TEAMS, i
                                         const otherPartial = other ? getAccruedScore(other.id) + computeTeamScore(other.id) : null;
                                         const bothPos = partialScore > 0 && otherPartial !== null && otherPartial > 0;
                                         const partialChipCls = partialScore < 0
-                                            ? 'bg-red-100 text-red-800'
+                                            ? 'bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-300'
                                             : partialScore === 0
-                                                ? 'bg-[bisque] text-green-700'
+                                                ? 'bg-[bisque] dark:bg-green-900 text-green-700 dark:text-green-300'
                                                 : bothPos && partialScore < otherPartial
-                                                    ? 'bg-yellow-100 text-yellow-800'
-                                                    : 'bg-green-100 text-green-800';
+                                                    ? 'bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-300'
+                                                    : 'bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-300';
                                         const roundChipCls = roundScore < 0
-                                            ? 'bg-red-100 text-red-800'
+                                            ? 'bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-300'
                                             : roundScore === 0
-                                                ? 'bg-slate-100 text-slate-600'
-                                                : 'bg-indigo-100 text-indigo-800';
+                                                ? 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300'
+                                                : 'bg-indigo-100 dark:bg-indigo-900 text-indigo-800 dark:text-indigo-300';
                                         const isActive = activeTeamTab === team.id;
                                         const hasAlerts = scoringAlerts.some((alert) => alert.team_id === team.id);
                                         return (
@@ -1326,17 +1326,17 @@ export default function RoundsCard({ selectedGame, initialTeams = EMPTY_TEAMS, i
                                                 aria-label={`Show ${team.name} score inputs`}
                                                 className={`rounded-2xl border p-3 text-left transition-all duration-100 motion-reduce:transition-none ${
                                                     isActive
-                                                        ? 'bg-indigo-50 ring-2 ring-indigo-300'
-                                                        : 'bg-slate-50/60'
+                                                        ? 'bg-indigo-50 dark:bg-indigo-900 ring-2 ring-indigo-300'
+                                                        : 'bg-slate-50/60 dark:bg-slate-800/60'
                                                 } ${hasAlerts
                                                     ? `border-red-600 motion-reduce:shadow-[0_0_14px_3px_rgba(220,38,38,0.65)] ${scoringAlertBeat ? 'shadow-[0_0_14px_3px_rgba(220,38,38,0.65)]' : ''}`
-                                                    : isActive ? 'border-indigo-400' : 'border-slate-100 hover:border-slate-300'}`}
+                                                    : isActive ? 'border-indigo-400' : 'border-slate-100 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-700'}`}
                                                 onClick={() => setActiveTeamTab(team.id)}
                                                 type="button"
                                             >
-                                                <p className="mb-1.5 text-sm font-semibold text-slate-700 truncate">
+                                                <p className="mb-1.5 text-sm font-semibold text-slate-700 dark:text-slate-200 truncate">
                                                     {team.name}
-                                                    {hasAlerts && <span className="ml-1 text-red-700"> • Attention</span>}
+                                                    {hasAlerts && <span className="ml-1 text-red-700 dark:text-red-300"> • Attention</span>}
                                                 </p>
                                                 <div className="flex flex-col gap-1">
                                                     <div className="flex items-center gap-1.5">
@@ -1357,7 +1357,7 @@ export default function RoundsCard({ selectedGame, initialTeams = EMPTY_TEAMS, i
                                                             <div className="flex items-center gap-1.5">
                                                                 <span className="text-xs font-medium text-slate-400">Rem:</span>
                                                                 <span
-                                                                    className="inline-flex items-center rounded-full bg-sky-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-sky-700"
+                                                                    className="inline-flex items-center rounded-full bg-sky-100 dark:bg-sky-900 px-2 py-0.5 text-xs font-semibold tabular-nums text-sky-700 dark:text-sky-300"
                                                                     title="Points remaining to reach the game goal"
                                                                 >
                                                                     -{rem}
@@ -1376,14 +1376,14 @@ export default function RoundsCard({ selectedGame, initialTeams = EMPTY_TEAMS, i
                                         <div
                                             key={team.id}
                                             data-testid={`team-scoring-card-${team.id}`}
-                                            className={`rounded-2xl border bg-slate-50/60 p-4 transition-shadow duration-100 motion-reduce:transition-none ${activeTeamTab !== team.id ? 'hidden sm:block' : ''} ${
+                                            className={`rounded-2xl border bg-slate-50/60 dark:bg-slate-800/60 p-4 transition-shadow duration-100 motion-reduce:transition-none ${activeTeamTab !== team.id ? 'hidden sm:block' : ''} ${
                                                 scoringAlerts.some((alert) => alert.team_id === team.id)
                                                     ? `border-red-600 motion-reduce:shadow-[0_0_14px_3px_rgba(220,38,38,0.65)] ${scoringAlertBeat ? 'shadow-[0_0_14px_3px_rgba(220,38,38,0.65)]' : ''}`
-                                                    : 'border-slate-100'
+                                                    : 'border-slate-100 dark:border-slate-700'
                                             }`}
                                         >
                                             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                                                <p className="text-sm font-semibold text-slate-700">
+                                                <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
                                                     {team.name}
                                                 </p>
                                                 <div className="flex items-center gap-2">
@@ -1394,17 +1394,17 @@ export default function RoundsCard({ selectedGame, initialTeams = EMPTY_TEAMS, i
                                                         const otherPartial = other ? getAccruedScore(other.id) + computeTeamScore(other.id) : null;
                                                         const bothPos = partialScore > 0 && otherPartial !== null && otherPartial > 0;
                                                         const partialChipCls = partialScore < 0
-                                                            ? 'bg-red-100 text-red-800'
+                                                            ? 'bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-300'
                                                             : partialScore === 0
-                                                                ? 'bg-[bisque] text-green-700'
+                                                                ? 'bg-[bisque] dark:bg-green-900 text-green-700 dark:text-green-300'
                                                                 : bothPos && partialScore < otherPartial
-                                                                    ? 'bg-yellow-100 text-yellow-800'
-                                                                    : 'bg-green-100 text-green-800';
+                                                                    ? 'bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-300'
+                                                                    : 'bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-300';
                                                         const roundChipCls = roundScore < 0
-                                                            ? 'bg-red-100 text-red-800'
+                                                            ? 'bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-300'
                                                             : roundScore === 0
-                                                                ? 'bg-slate-100 text-slate-600'
-                                                                : 'bg-indigo-100 text-indigo-800';
+                                                                ? 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300'
+                                                                : 'bg-indigo-100 dark:bg-indigo-900 text-indigo-800 dark:text-indigo-300';
                                                         return (
                                                             <>
                                                                 <span className="text-xs font-medium text-slate-400">Round:</span>
@@ -1427,7 +1427,7 @@ export default function RoundsCard({ selectedGame, initialTeams = EMPTY_TEAMS, i
                                                                         <>
                                                                             <span className="text-xs font-medium text-slate-400">Rem:</span>
                                                                             <span
-                                                                                className="inline-flex items-center rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-sky-700"
+                                                                                className="inline-flex items-center rounded-full bg-sky-100 dark:bg-sky-900 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-sky-700 dark:text-sky-300"
                                                                                 title="Points remaining to reach the game goal"
                                                                             >
                                                                                 -{rem}
@@ -1541,10 +1541,10 @@ export default function RoundsCard({ selectedGame, initialTeams = EMPTY_TEAMS, i
                 maxWidth="md"
             >
                 <div className="p-6">
-                    <div className="rounded-lg border border-amber-100 bg-amber-50 p-4">
-                        <h3 className="text-lg font-medium text-amber-900">Round Closure required</h3>
+                    <div className="rounded-lg border border-amber-100 dark:border-amber-700 bg-amber-50 dark:bg-amber-900 p-4">
+                        <h3 className="text-lg font-medium text-amber-900 dark:text-amber-300">Round Closure required</h3>
                         <div className="mt-2">
-                            <p className="text-sm text-amber-700">One team must have the Round Closure checked before recording the round. If the cards deck was left out of cards you may click OK to record the round without marking Round Closure.</p>
+                            <p className="text-sm text-amber-700 dark:text-amber-300">One team must have the Round Closure checked before recording the round. If the cards deck was left out of cards you may click OK to record the round without marking Round Closure.</p>
                         </div>
                     </div>
 
@@ -1568,11 +1568,11 @@ export default function RoundsCard({ selectedGame, initialTeams = EMPTY_TEAMS, i
                 maxWidth="md"
             >
                 <div className="p-6">
-                    <div className="rounded-lg border border-amber-100 bg-amber-50 p-4">
-                        <h3 className="text-lg font-medium text-amber-900">Round Closure requirements</h3>
+                    <div className="rounded-lg border border-amber-100 dark:border-amber-700 bg-amber-50 dark:bg-amber-900 p-4">
+                        <h3 className="text-lg font-medium text-amber-900 dark:text-amber-300">Round Closure requirements</h3>
                         <div className="mt-2">
-                            <p className="text-sm text-amber-700">You cannot mark Round Closure until the following conditions are met:</p>
-                            <ul className="mt-2 list-disc list-inside text-sm text-amber-700">
+                            <p className="text-sm text-amber-700 dark:text-amber-300">You cannot mark Round Closure until the following conditions are met:</p>
+                            <ul className="mt-2 list-disc list-inside text-sm text-amber-700 dark:text-amber-300">
                                 {roundClosureMissingConditions.map((m) => (
                                     <li key={m}>{m}</li>
                                 ))}

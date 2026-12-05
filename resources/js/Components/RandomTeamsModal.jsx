@@ -43,8 +43,8 @@ export default function RandomTeamsModal({
         <Modal maxWidth="lg" onClose={handleClose} show={isOpen}>
             <div className="space-y-6 p-6">
                 <div className="space-y-2">
-                    <h4 className="text-lg font-semibold text-slate-900">Create random teams (optional)</h4>
-                    <p className="text-sm text-slate-600">
+                    <h4 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Create random teams (optional)</h4>
+                    <p className="text-sm text-slate-600 dark:text-slate-300">
                         Enter 4 or 6 players. We will split them randomly into two teams.
                     </p>
                 </div>
@@ -55,7 +55,7 @@ export default function RandomTeamsModal({
                             <InputLabel htmlFor={`random-player-${slot}`} value={`Player ${slot + 1}`} />
                             <TextInput
                                 aria-invalid={duplicateIndexSet.has(slot)}
-                                className={`block w-full rounded-xl ${duplicateIndexSet.has(slot) ? 'border-rose-500 bg-rose-50 focus:border-rose-500 focus:ring-rose-500' : ''}`}
+                                className={`block w-full rounded-xl ${duplicateIndexSet.has(slot) ? 'border-rose-500 bg-rose-50 dark:bg-rose-900 focus:border-rose-500 focus:ring-rose-500' : ''}`}
                                 id={`random-player-${slot}`}
                                 onChange={(event) => onPlayerNameChange(slot, event.target.value)}
                                 placeholder={`Player ${slot + 1} name`}
