@@ -83,6 +83,34 @@ describe('RoundsCard', () => {
         api.get.mockResolvedValue(elementsResponse);
     });
 
+    it('collapses only the header by default and keeps scoring and history usable', async () => {
+        render(<RoundsCard initialTeams={[teamA, teamB]} initialRounds={[round1]} selectedGame={selectedGame} />);
+
+        expect(screen.getByText('Rounds & Scoring')).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Expand rounds and scoring header' })).toHaveAttribute('aria-expanded', 'false');
+        expect(screen.queryByText('Record scores and track round history.')).not.toBeInTheDocument();
+        expect(screen.queryByText("Enter each team's score after every round to keep the scoreboard up to date.")).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Record Round' })).toBeVisible();
+        expect(screen.getByText('Round 2')).toBeVisible();
+        expect(screen.getAllByText('400')[0]).toBeVisible();
+        const [checkbox] = await screen.findAllByLabelText('Burako');
+        await userEvent.click(checkbox);
+        expect(checkbox).toBeChecked();
+
+        await userEvent.click(screen.getByRole('button', { name: 'Expand rounds and scoring header' }));
+        expect(screen.getByRole('button', { name: 'Collapse rounds and scoring header' })).toHaveAttribute('aria-expanded', 'true');
+        expect(screen.getByText('Record scores and track round history.')).toBeVisible();
+        expect(screen.getByText("Enter each team's score after every round to keep the scoreboard up to date.")).toBeVisible();
+
+        await userEvent.click(screen.getByRole('button', { name: 'Collapse rounds and scoring header' }));
+        expect(screen.getByText('Rounds & Scoring')).toBeVisible();
+        expect(screen.queryByText('Record scores and track round history.')).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Record Round' })).toBeVisible();
+        expect(screen.getByText('Round 2')).toBeVisible();
+        expect(checkbox).toBeVisible();
+        expect(checkbox).toBeChecked();
+    });
+
     it('highlights host alerts and prevents recording until acknowledged', async () => {
         scoringAlertState.alerts = [{ id: 8, team_id: 10, input_key: '1' }];
         render(<RoundsCard initialTeams={[teamA, teamB]} initialRounds={[]} selectedGame={selectedGame} />);
@@ -1100,7 +1128,7 @@ describe('RoundsCard', () => {
 
             await screen.findAllByLabelText('Burako');
 
-            const expandButtons = screen.getAllByRole('button', { name: /expand round/i });
+            const expandButtons = screen.getAllByRole('button', { name: /expand round \d+ detail/i });
             expect(expandButtons).toHaveLength(2);
         });
 
@@ -2235,6 +2263,21 @@ describe('RoundsCard', () => {
             vi.unstubAllGlobals();
         });
 
+        it('keeps active voice recognition when the header is toggled', async () => {
+            render(
+                <RoundsCard initialTeams={[teamA, teamB]} initialRounds={[]} selectedGame={selectedGame} />,
+            );
+            await screen.findAllByLabelText('Burako');
+
+            await userEvent.click(screen.getByRole('button', { name: 'Start voice command' }));
+            expect(MockRecognition.instances[0].start).toHaveBeenCalledOnce();
+
+            await userEvent.click(screen.getByRole('button', { name: 'Expand rounds and scoring header' }));
+            await userEvent.click(screen.getByRole('button', { name: 'Collapse rounds and scoring header' }));
+            expect(MockRecognition.instances[0].abort).not.toHaveBeenCalled();
+            expect(screen.getByRole('button', { name: 'Stop voice command' })).toBeVisible();
+        });
+
         it('error feedback stays visible after the 3.5 s window', async () => {
             vi.useFakeTimers();
 
@@ -3044,6 +3087,40 @@ describe('RoundsCard', () => {
             await screen.findAllByText('Team Alpha');
 
             expect(screen.queryByTitle('Points remaining to reach the game goal')).not.toBeInTheDocument();
+        });
+    });
+
+    describe('section navigator refs', () => {
+        it('exposes the card and history section elements through sectionRef/historySectionRef', async () => {
+            const sectionRef = vi.fn();
+            const historySectionRef = vi.fn();
+
+            render(
+                <RoundsCard
+                    historySectionRef={historySectionRef}
+                    initialRounds={[round1]}
+                    initialTeams={[teamA, teamB]}
+                    sectionRef={sectionRef}
+                    selectedGame={selectedGame}
+                />,
+            );
+
+            await screen.findByText('Round History');
+
+            expect(sectionRef).toHaveBeenCalledWith(expect.any(HTMLElement));
+            expect(historySectionRef).toHaveBeenLastCalledWith(
+                screen.getByText('Round History').parentElement,
+            );
+        });
+
+        it('clears the history sectionRef when no game is selected', async () => {
+            const historySectionRef = vi.fn();
+
+            render(<RoundsCard historySectionRef={historySectionRef} selectedGame={null} />);
+
+            await screen.findByText('Select a game above to record rounds.');
+
+            expect(historySectionRef).not.toHaveBeenCalledWith(expect.any(HTMLElement));
         });
     });
 

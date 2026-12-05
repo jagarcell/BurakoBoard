@@ -23,13 +23,15 @@ import PlayerCircle from '@/Components/PlayerCircle';
 import PrimaryButton from '@/Components/PrimaryButton';
 import Modal from '@/Components/Modal';
 import SecondaryButton from '@/Components/SecondaryButton';
+import SectionIcon from '@/Components/SectionIcon';
 import useWinnerSound from '@/hooks/useWinnerSound';
 import useScoringAlerts from '@/hooks/useScoringAlerts';
 
 const EMPTY_ROUNDS = [];
 const EMPTY_TEAMS = [];
 
-export default function RoundsCard({ selectedGame, initialTeams = EMPTY_TEAMS, initialRounds = EMPTY_ROUNDS, initialHasMoreRounds = false, initialTotalRounds = 0, onRoundRecorded, isFetching = false, hasTwoTeams = false, hasCutter = true, roundRoles = [] }) {
+export default function RoundsCard({ selectedGame, initialTeams = EMPTY_TEAMS, initialRounds = EMPTY_ROUNDS, initialHasMoreRounds = false, initialTotalRounds = 0, onRoundRecorded, isFetching = false, hasTwoTeams = false, hasCutter = true, roundRoles = [], sectionRef = null, historySectionRef = null }) {
+    const [collapsed, setCollapsed] = useState(true);
     const [teams, setTeams] = useState(initialTeams);
     const playerCount = teams.reduce(
         (count, team) => count + (Array.isArray(team.players) ? team.players.length : 0),
@@ -1116,21 +1118,47 @@ export default function RoundsCard({ selectedGame, initialTeams = EMPTY_TEAMS, i
     })();
 
     return (
-        <section className="overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-[0_20px_60px_-45px_rgba(15,23,42,0.45)]">
+        <section className="overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-[0_20px_60px_-45px_rgba(15,23,42,0.45)]" ref={sectionRef}>
             <div className="border-b border-slate-100 dark:border-slate-700 bg-[radial-gradient(circle_at_top_left,_rgba(99,102,241,0.14),_transparent_38%),linear-gradient(135deg,_#f8fafc_0%,_#ffffff_56%,_#eef2ff_100%)] dark:bg-none dark:bg-slate-800 px-6 py-6">
-                <div className="max-w-2xl space-y-2">
-                    <p className="text-xs font-semibold uppercase tracking-[0.35em] text-slate-500 dark:text-slate-400">
-                        Rounds &amp; Scoring
-                    </p>
-                    <h3 className="text-2xl font-semibold text-slate-900 dark:text-slate-100">
-                        Record scores and track round history.
-                    </h3>
-                    <p className="text-sm text-slate-600 dark:text-slate-300">
-                        Enter each team&apos;s score after every round to keep
-                        the scoreboard up to date.
-                    </p>
+                <div className="flex items-start justify-between">
+                    <div className="max-w-2xl space-y-2">
+                        <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.35em] text-slate-500 dark:text-slate-400">
+                            <SectionIcon className="h-4 w-4" name="scoring" />
+                            Rounds &amp; Scoring
+                        </p>
+                        {!collapsed && (
+                            <>
+                                <h3 className="text-2xl font-semibold text-slate-900 dark:text-slate-100">
+                                    Record scores and track round history.
+                                </h3>
+                                <p className="text-sm text-slate-600 dark:text-slate-300">
+                                    Enter each team&apos;s score after every round to keep
+                                    the scoreboard up to date.
+                                </p>
+                            </>
+                        )}
+                    </div>
+                    <button
+                        aria-expanded={!collapsed}
+                        aria-label={collapsed ? 'Expand rounds and scoring header' : 'Collapse rounds and scoring header'}
+                        className="inline-flex items-center justify-center rounded-full p-1 text-slate-400 transition-colors hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-slate-700 dark:hover:text-slate-200"
+                        onClick={() => setCollapsed((prev) => !prev)}
+                        type="button"
+                    >
+                        <svg
+                            aria-hidden="true"
+                            className={`h-4 w-4 transition-transform duration-200 ${collapsed ? '-rotate-90' : 'rotate-0'}`}
+                            fill="currentColor"
+                            viewBox="0 0 20 20"
+                        >
+                            <path
+                                clipRule="evenodd"
+                                d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+                                fillRule="evenodd"
+                            />
+                        </svg>
+                    </button>
                 </div>
-
             </div>
 
             {! selectedGame ? (
@@ -1522,6 +1550,7 @@ export default function RoundsCard({ selectedGame, initialTeams = EMPTY_TEAMS, i
                         circleButtonRect={circleButtonRect}
                         hasMoreRounds={hasMoreRounds}
                         isLoadingMoreRounds={isLoadingMoreRounds}
+                        sectionRef={historySectionRef}
                         onExpandRound={(roundNumber) =>
                             setExpandedRound((prev) => {
                                 if (isHistoryAmendLocked) return prev;
