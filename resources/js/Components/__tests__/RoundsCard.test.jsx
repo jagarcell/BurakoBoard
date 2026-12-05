@@ -1724,6 +1724,83 @@ describe('RoundsCard', () => {
         });
     });
 
+    describe('onInProgressRoundChange callback', () => {
+        const inProgressGame = { ...selectedGame, status: 'in_progress' };
+        const mockDraftAndElements = (url) =>
+            url.includes('round-draft')
+                ? Promise.resolve({ data: { data: { round_draft: null } } })
+                : Promise.resolve(elementsResponse);
+
+        it('reports null when the game is not in progress', async () => {
+            api.get.mockImplementation(mockDraftAndElements);
+            const onInProgressRoundChange = vi.fn();
+
+            render(
+                <RoundsCard
+                    initialRounds={[]}
+                    initialTeams={[teamA, teamB]}
+                    onInProgressRoundChange={onInProgressRoundChange}
+                    selectedGame={{ ...selectedGame, status: 'finished' }}
+                />,
+            );
+
+            await waitFor(() => expect(onInProgressRoundChange).toHaveBeenCalledWith(null));
+        });
+
+        it('reports the active round number and each team live score while in progress', async () => {
+            api.get.mockImplementation(mockDraftAndElements);
+            const onInProgressRoundChange = vi.fn();
+
+            render(
+                <RoundsCard
+                    initialRounds={[round1]}
+                    initialTeams={[teamA, teamB]}
+                    onInProgressRoundChange={onInProgressRoundChange}
+                    selectedGame={inProgressGame}
+                />,
+            );
+
+            await waitFor(() =>
+                expect(onInProgressRoundChange).toHaveBeenCalledWith({
+                    round_number: 2,
+                    scores: [
+                        { team_id: teamA.id, points: 0 },
+                        { team_id: teamB.id, points: 0 },
+                    ],
+                }),
+            );
+        });
+
+        it('updates the reported score live as the user enters round inputs', async () => {
+            api.get.mockImplementation(mockDraftAndElements);
+            const onInProgressRoundChange = vi.fn();
+            const user = userEvent.setup();
+
+            render(
+                <RoundsCard
+                    initialRounds={[round1]}
+                    initialTeams={[teamA, teamB]}
+                    onInProgressRoundChange={onInProgressRoundChange}
+                    selectedGame={inProgressGame}
+                />,
+            );
+
+            const canInputs = await screen.findAllByLabelText('Clean Canastra');
+            await user.clear(canInputs[0]);
+            await user.type(canInputs[0], '1');
+
+            await waitFor(() =>
+                expect(onInProgressRoundChange).toHaveBeenCalledWith({
+                    round_number: 2,
+                    scores: [
+                        { team_id: teamA.id, points: 200 },
+                        { team_id: teamB.id, points: 0 },
+                    ],
+                }),
+            );
+        });
+    });
+
     describe('player circle toggle', () => {
         beforeEach(() => {
             api.put = vi.fn().mockResolvedValue({});
@@ -2719,6 +2796,50 @@ describe('RoundsCard', () => {
                 const inHandInputs = screen.getAllByLabelText('Points in Hand');
                 expect(inHandInputs[0]).toHaveValue(7);
             });
+        });
+
+        it('reports updated in-progress round scores for a passive viewer when a round.draft.updated event arrives', async () => {
+            // Confirms the Game Overview "round in progress" feed stays live even for a device
+            // that never types anything itself — the existing round.draft.updated broadcast
+            // (already excluded from the sender via toOthers()) is the only input needed.
+            const onInProgressRoundChange = vi.fn();
+            const viewerGame = { id: 5, name: 'Friday Table', target_points: 2000, user_role: 'viewer', status: 'in_progress' };
+
+            render(
+                <RoundsCard
+                    hasTwoTeams
+                    initialRounds={[]}
+                    initialTeams={[teamA, teamB]}
+                    onInProgressRoundChange={onInProgressRoundChange}
+                    selectedGame={viewerGame}
+                />,
+            );
+
+            await screen.findByText('Live');
+            onInProgressRoundChange.mockClear();
+
+            await act(async () => {
+                echoListenCallback({
+                    base_inputs: {
+                        [teamA.id]: { [baseElements[0].id]: true, [baseElements[1].id]: 0 },
+                        [teamB.id]: { [baseElements[0].id]: false, [baseElements[1].id]: 0 },
+                    },
+                    card_inputs: {
+                        [teamA.id]: { cardsInHand: 0, cardsOnTable: 0 },
+                        [teamB.id]: { cardsInHand: 0, cardsOnTable: 0 },
+                    },
+                });
+            });
+
+            await waitFor(() =>
+                expect(onInProgressRoundChange).toHaveBeenCalledWith({
+                    round_number: 1,
+                    scores: [
+                        { team_id: teamA.id, points: 100 },
+                        { team_id: teamB.id, points: 0 },
+                    ],
+                }),
+            );
         });
 
         it('clears viewer inputs when a round-completion notification arrives (initialRounds grows)', async () => {

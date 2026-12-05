@@ -1,0 +1,148 @@
+import '@testing-library/jest-dom/vitest';
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import GameOverviewModal from '@/Components/GameOverviewModal';
+
+describe('GameOverviewModal', () => {
+    const teams = [
+        { id: 1, name: 'Red Team', current_score: 350 },
+        { id: 2, name: 'Blue Team', current_score: 120 },
+    ];
+
+    const baseProps = {
+        isOpen: true,
+        onClose: vi.fn(),
+        teams,
+        selectedGame: { status: 'in_progress', target_points: 500, current_round_number: 3 },
+        rounds: [
+            { round_number: 3, scores: [{ team_id: 1, points: 80 }, { team_id: 2, points: 20 }] },
+        ],
+        totalRounds: 3,
+    };
+
+    beforeEach(() => {
+        vi.clearAllMocks();
+    });
+
+    it('does not render when closed', () => {
+        render(<GameOverviewModal {...baseProps} isOpen={false} />);
+
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    it('renders both teams scores when open', () => {
+        render(<GameOverviewModal {...baseProps} />);
+
+        expect(screen.getByText('Red Team')).toBeInTheDocument();
+        expect(screen.getByText('Blue Team')).toBeInTheDocument();
+        expect(screen.getByText('350')).toBeInTheDocument();
+        expect(screen.getByText('120')).toBeInTheDocument();
+    });
+
+    it('shows remaining points to target while in progress', () => {
+        render(<GameOverviewModal {...baseProps} />);
+
+        expect(screen.getByText('150 to target')).toBeInTheDocument();
+        expect(screen.getByText('380 to target')).toBeInTheDocument();
+    });
+
+    it('shows a winner badge for the leading team once the game is finished', () => {
+        render(
+            <GameOverviewModal
+                {...baseProps}
+                selectedGame={{ status: 'finished', target_points: 500, current_round_number: 5 }}
+            />,
+        );
+
+        expect(screen.getByText('Winner')).toBeInTheDocument();
+    });
+
+    it('shows a winner badge for the authoritative winning_team_id even when scores tie', () => {
+        // The backend resolves ties deterministically via RoundService::resolveWinner, so the
+        // badge must trust winning_team_id rather than only comparing current_score values.
+        render(
+            <GameOverviewModal
+                {...baseProps}
+                teams={[
+                    { id: 1, name: 'Red Team', current_score: 500 },
+                    { id: 2, name: 'Blue Team', current_score: 500 },
+                ]}
+                selectedGame={{
+                    status: 'finished',
+                    target_points: 500,
+                    current_round_number: 5,
+                    winning_team_id: 2,
+                }}
+            />,
+        );
+
+        expect(screen.getAllByText('Winner')).toHaveLength(1);
+        const blueTeamCard = screen.getByText('Blue Team').closest('div');
+        expect(within(blueTeamCard).getByText('Winner')).toBeInTheDocument();
+    });
+
+    it('falls back to comparing scores when winning_team_id is absent on a legacy payload', () => {
+        render(
+            <GameOverviewModal
+                {...baseProps}
+                selectedGame={{ status: 'finished', target_points: 500, current_round_number: 5, winning_team_id: null }}
+            />,
+        );
+
+        expect(screen.getByText('Winner')).toBeInTheDocument();
+    });
+
+    it('shows current round, rounds played, and target points', () => {
+        render(<GameOverviewModal {...baseProps} />);
+
+        expect(screen.getByText('Current Round')).toBeInTheDocument();
+        expect(screen.getByText('4')).toBeInTheDocument(); // active round = current_round_number + 1 while in progress
+        expect(screen.getByText('Rounds Played')).toBeInTheDocument();
+        expect(screen.getByText('500')).toBeInTheDocument();
+    });
+
+    it('shows the most recently recorded round breakdown', () => {
+        render(<GameOverviewModal {...baseProps} />);
+
+        expect(screen.getByText('Last recorded round (3)')).toBeInTheDocument();
+        expect(screen.getByText('Red Team: 80')).toBeInTheDocument();
+        expect(screen.getByText('Blue Team: 20')).toBeInTheDocument();
+    });
+
+    it('shows a round-in-progress card below the last recorded round when provided', () => {
+        render(
+            <GameOverviewModal
+                {...baseProps}
+                inProgressRound={{
+                    round_number: 4,
+                    scores: [{ team_id: 1, points: 50 }, { team_id: 2, points: 0 }],
+                }}
+            />,
+        );
+
+        expect(screen.getByText('Round 4 in progress')).toBeInTheDocument();
+        expect(screen.getByText('Red Team: 50')).toBeInTheDocument();
+        expect(screen.getByText('Blue Team: 0')).toBeInTheDocument();
+    });
+
+    it('does not show a round-in-progress card when none is provided', () => {
+        render(<GameOverviewModal {...baseProps} inProgressRound={null} />);
+
+        expect(screen.queryByText(/^Round \d+ in progress$/)).not.toBeInTheDocument();
+    });
+
+    it('calls onClose when the close button is clicked', () => {
+        const onClose = vi.fn();
+        render(<GameOverviewModal {...baseProps} onClose={onClose} />);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+
+        expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it('renders gracefully with no teams or rounds yet', () => {
+        render(<GameOverviewModal isOpen onClose={vi.fn()} rounds={[]} selectedGame={null} teams={[]} totalRounds={0} />);
+
+        expect(screen.getByText('No teams yet.')).toBeInTheDocument();
+        expect(screen.queryByText(/Last recorded round/)).not.toBeInTheDocument();
+    });
+});
