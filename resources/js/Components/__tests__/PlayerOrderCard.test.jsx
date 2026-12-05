@@ -406,7 +406,7 @@ describe('PlayerOrderCard', () => {
         expect(collapseBtn).toHaveAttribute('aria-expanded', 'true');
     });
 
-    it('collapses the body when the collapse button is clicked', async () => {
+    it('shows only the title and expand control when collapsed', async () => {
         const teams = [
             makeTeam(10, 'Team Alpha', [{ id: 1, user_id: null, display_name: 'Carlos', seat_number: 1 }]),
             makeTeam(11, 'Team Beta', [{ id: 2, user_id: null, display_name: 'Bruno', seat_number: 2 }]),
@@ -424,8 +424,37 @@ describe('PlayerOrderCard', () => {
 
         await userEvent.click(screen.getByRole('button', { name: 'Collapse player order' }));
 
+        expect(screen.getByText('Player Order')).toBeInTheDocument();
+        expect(screen.queryByText('Round 1 cutter')).not.toBeInTheDocument();
+        expect(screen.queryByText('Choose who cuts in round 1. Dealer and first draw are assigned to the next sequential seats.')).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Seat 1 · Carlos' })).not.toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Expand player order' })).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('hides the later-round heading and description when collapsed', async () => {
+        const teams = [
+            makeTeam(10, 'Team Alpha', [{ id: 1, user_id: null, display_name: 'Carlos', seat_number: 1 }]),
+            makeTeam(11, 'Team Beta', [{ id: 2, user_id: null, display_name: 'Bruno', seat_number: 2 }]),
+        ];
+
+        render(
+            <PlayerOrderCard
+                gameSummary={makeGameSummary(teams, { game: { current_round_number: 1 } })}
+                selectedGame={selectedGame}
+                teams={teams}
+            />,
+        );
+
+        await userEvent.click(screen.getByRole('button', { name: 'Collapse player order' }));
+
+        expect(screen.getByText('Player Order')).toBeInTheDocument();
+        expect(screen.queryByText('Round 2 player order')).not.toBeInTheDocument();
+        expect(screen.queryByText('These are the players roles for this round.')).not.toBeInTheDocument();
+
+        await userEvent.click(screen.getByRole('button', { name: 'Expand player order' }));
+
+        expect(screen.getByText('Round 2 player order')).toBeInTheDocument();
+        expect(screen.getByText('These are the players roles for this round.')).toBeInTheDocument();
     });
 
     it('disables all cutter chip buttons when the user is a viewer (even on round 1)', async () => {
@@ -477,6 +506,8 @@ describe('PlayerOrderCard', () => {
 
         await userEvent.click(screen.getByRole('button', { name: 'Expand player order' }));
         expect(screen.getByRole('button', { name: 'Seat 1 · Carlos' })).toBeInTheDocument();
+        expect(screen.getByText('Round 1 cutter')).toBeInTheDocument();
+        expect(screen.getByText('Choose who cuts in round 1. Dealer and first draw are assigned to the next sequential seats.')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Collapse player order' })).toHaveAttribute('aria-expanded', 'true');
     });
 });

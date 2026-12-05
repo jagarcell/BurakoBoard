@@ -167,14 +167,18 @@ export default function PlayerOrderCard({ selectedGame, teams = [], gameSummary 
                         <p className="text-xs font-semibold uppercase tracking-[0.35em] text-slate-500 dark:text-slate-400">
                             Player Order
                         </p>
-                        <h3 className="mt-2 text-2xl font-semibold text-slate-900 dark:text-slate-100">
-                            {isFirstRound ? 'Round 1 cutter' : `Round ${activeRoundNumber} player order`}
-                        </h3>
-                        <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                            {isFirstRound
-                                ? 'Choose who cuts in round 1. Dealer and first draw are assigned to the next sequential seats.'
-                                : 'These are the players roles for this round.'}
-                        </p>
+                        {!collapsed && (
+                            <>
+                                <h3 className="mt-2 text-2xl font-semibold text-slate-900 dark:text-slate-100">
+                                    {isFirstRound ? 'Round 1 cutter' : `Round ${activeRoundNumber} player order`}
+                                </h3>
+                                <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                                    {isFirstRound
+                                        ? 'Choose who cuts in round 1. Dealer and first draw are assigned to the next sequential seats.'
+                                        : 'These are the players roles for this round.'}
+                                </p>
+                            </>
+                        )}
                     </div>
                     <button
                         aria-expanded={!collapsed}
