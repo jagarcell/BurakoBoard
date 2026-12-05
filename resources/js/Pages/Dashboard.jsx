@@ -271,7 +271,7 @@ export default function Dashboard() {
                 inProgressRound={inProgressRound}
                 onClose={() => setIsOverviewOpen(false)}
                 rounds={initialRounds}
-                selectedGame={selectedGame}
+                selectedGame={gameSummary?.game ? { ...selectedGame, ...gameSummary.game } : selectedGame}
                 teams={initialTeams}
                 totalRounds={initialTotalRounds}
             />
