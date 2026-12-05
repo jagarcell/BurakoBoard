@@ -188,7 +188,7 @@ export default function PlayerOrderCard({ selectedGame, teams = [], gameSummary 
                     <button
                         aria-expanded={!collapsed}
                         aria-label={collapsed ? 'Expand player order' : 'Collapse player order'}
-                        className="sm:hidden inline-flex items-center justify-center rounded-full p-1 text-slate-400 transition-colors hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-slate-700 dark:hover:text-slate-200"
+                        className="inline-flex items-center justify-center rounded-full p-1 text-slate-400 transition-colors hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-slate-700 dark:hover:text-slate-200"
                         onClick={() => setCollapsed((prev) => !prev)}
                         type="button"
                     >
