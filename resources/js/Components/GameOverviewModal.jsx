@@ -40,16 +40,21 @@ function scoreChipCls(score, otherScore) {
  * @return {JSX.Element}
  *
  * Logic: Computes the active round number the same way TeamsCard/RoundsCard do (last completed
- * round + 1 while in progress, otherwise the last completed round itself), derives a winner when
- * the game is finished and scores differ, and looks up the most recent round's per-team points
- * from the tail of `rounds`. All content lives in a single scrollable body inside a full-screen
- * `Modal` so it always fits the viewport regardless of device size.
+ * round + 1 while in progress, otherwise the last completed round itself), derives a winner for
+ * finished games from the authoritative `selectedGame.winning_team_id` (falling back to a score
+ * comparison only for legacy payloads that omit it, e.g. a tie that the backend still resolved
+ * deterministically via `RoundService::resolveWinner`), and looks up the most recent round's
+ * per-team points from the tail of `rounds`. All content lives in a single scrollable body inside
+ * a full-screen `Modal` so it always fits the viewport regardless of device size.
  */
 export default function GameOverviewModal({ isOpen, onClose, teams = [], selectedGame = null, rounds = [], totalRounds = 0, inProgressRound = null }) {
     const hasTwoTeams = teams.length === 2;
     const winnerTeamId =
-        selectedGame?.status === 'finished' && hasTwoTeams && teams[0].current_score !== teams[1].current_score
-            ? (teams[0].current_score > teams[1].current_score ? teams[0].id : teams[1].id)
+        selectedGame?.status === 'finished' && hasTwoTeams
+            ? (selectedGame?.winning_team_id
+                ?? (teams[0].current_score !== teams[1].current_score
+                    ? (teams[0].current_score > teams[1].current_score ? teams[0].id : teams[1].id)
+                    : null))
             : null;
 
     const lastCompletedRoundNumber = Number(selectedGame?.current_round_number ?? 0);

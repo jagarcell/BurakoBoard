@@ -74,6 +74,7 @@ export default function Dashboard() {
             setGameSummary(null);
             setScoreUpdate(null);
             setIsFetching(false);
+            setIsOverviewOpen(false);
 
             return;
         }

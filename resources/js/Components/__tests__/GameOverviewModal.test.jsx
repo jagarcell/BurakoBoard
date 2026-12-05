@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import GameOverviewModal from '@/Components/GameOverviewModal';
 
 describe('GameOverviewModal', () => {
@@ -50,6 +50,41 @@ describe('GameOverviewModal', () => {
             <GameOverviewModal
                 {...baseProps}
                 selectedGame={{ status: 'finished', target_points: 500, current_round_number: 5 }}
+            />,
+        );
+
+        expect(screen.getByText('Winner')).toBeInTheDocument();
+    });
+
+    it('shows a winner badge for the authoritative winning_team_id even when scores tie', () => {
+        // The backend resolves ties deterministically via RoundService::resolveWinner, so the
+        // badge must trust winning_team_id rather than only comparing current_score values.
+        render(
+            <GameOverviewModal
+                {...baseProps}
+                teams={[
+                    { id: 1, name: 'Red Team', current_score: 500 },
+                    { id: 2, name: 'Blue Team', current_score: 500 },
+                ]}
+                selectedGame={{
+                    status: 'finished',
+                    target_points: 500,
+                    current_round_number: 5,
+                    winning_team_id: 2,
+                }}
+            />,
+        );
+
+        expect(screen.getAllByText('Winner')).toHaveLength(1);
+        const blueTeamCard = screen.getByText('Blue Team').closest('div');
+        expect(within(blueTeamCard).getByText('Winner')).toBeInTheDocument();
+    });
+
+    it('falls back to comparing scores when winning_team_id is absent on a legacy payload', () => {
+        render(
+            <GameOverviewModal
+                {...baseProps}
+                selectedGame={{ status: 'finished', target_points: 500, current_round_number: 5, winning_team_id: null }}
             />,
         );
 
