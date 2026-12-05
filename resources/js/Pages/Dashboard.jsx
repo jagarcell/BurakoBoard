@@ -3,6 +3,8 @@ import { Head } from '@inertiajs/react';
 import api from '@/api/client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import GameCard from '@/Components/GameCard';
+import GameOverviewButton from '@/Components/GameOverviewButton';
+import GameOverviewModal from '@/Components/GameOverviewModal';
 import PlayerOrderCard from '@/Components/PlayerOrderCard';
 import RoundsCard from '@/Components/RoundsCard';
 import SectionIcon from '@/Components/SectionIcon';
@@ -29,6 +31,7 @@ export default function Dashboard() {
     const [playerOrderSection, setPlayerOrderSection] = useState(null);
     const [roundsSection, setRoundsSection] = useState(null);
     const [historySection, setHistorySection] = useState(null);
+    const [isOverviewOpen, setIsOverviewOpen] = useState(false);
 
     const { unlock: unlockBadgeSound, play: playBadgeSound } = useWinnerSound();
     const { fire: fireConfetti, burst: burstConfetti } = useConfetti();
@@ -255,6 +258,19 @@ export default function Dashboard() {
                     { name: 'scoring', label: 'Rounds & Scoring', target: roundsSection },
                     { name: 'history', label: 'Round History', target: historySection },
                 ]}
+            />
+
+            {selectedGame && (
+                <GameOverviewButton onClick={() => setIsOverviewOpen(true)} />
+            )}
+
+            <GameOverviewModal
+                isOpen={isOverviewOpen}
+                onClose={() => setIsOverviewOpen(false)}
+                rounds={initialRounds}
+                selectedGame={selectedGame}
+                teams={initialTeams}
+                totalRounds={initialTotalRounds}
             />
         </AuthenticatedLayout>
     );

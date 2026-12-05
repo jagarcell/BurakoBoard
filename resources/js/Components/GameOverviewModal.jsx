@@ -1,0 +1,201 @@
+import Modal from '@/Components/Modal';
+import SecondaryButton from '@/Components/SecondaryButton';
+
+/**
+ * Derives the Tailwind background/text classes for a team's score pill, reusing the same
+ * color-coding convention as RoundsCard/RematchHistoryModal: negative → red, zero → bisque/green,
+ * trailing-but-positive → yellow, otherwise → green.
+ *
+ * @param {number}      score      This team's current score.
+ * @param {number|null} otherScore The other team's current score, or null when unavailable.
+ * @return {string} Tailwind class string.
+ */
+function scoreChipCls(score, otherScore) {
+    if (score < 0) return 'bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-300';
+    if (score === 0) return 'bg-[bisque] dark:bg-green-900 text-green-700 dark:text-green-300';
+    const bothPositive = otherScore !== null && otherScore > 0;
+    if (bothPositive && score < otherScore) return 'bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-300';
+    return 'bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-300';
+}
+
+/**
+ * GameOverviewModal
+ *
+ * A full-viewport modal summarizing the current game at a glance: both teams' scores side by
+ * side, and the current round's statistics (active round number, rounds played so far, the most
+ * recently recorded round's per-team points, and the round currently being scored, if any).
+ *
+ * @param {Object} props
+ * @param {boolean} props.isOpen                 - Whether the modal is visible.
+ * @param {() => void} props.onClose             - Called when the user closes the modal.
+ * @param {Array<{id:number, name:string, current_score:number}>} [props.teams] - The game's teams.
+ * @param {{status?:string, target_points?:number|null, current_round_number?:number}|null} [props.selectedGame]
+ *        - The currently selected game, used for status, target points, and round progress.
+ * @param {Array<{round_number:number, scores:Array<{team_id:number, points:number}>}>} [props.rounds]
+ *        - Loaded rounds, oldest first; the last entry is the most recently recorded round.
+ * @param {number} [props.totalRounds]           - Total number of rounds recorded for the game.
+ * @param {{round_number:number, scores:Array<{team_id:number, points:number}>}|null} [props.inProgressRound]
+ *        - The round currently being scored (not yet submitted), as reported live by RoundsCard, or
+ *          null when there is none to show.
+ * @return {JSX.Element}
+ *
+ * Logic: Computes the active round number the same way TeamsCard/RoundsCard do (last completed
+ * round + 1 while in progress, otherwise the last completed round itself), derives a winner when
+ * the game is finished and scores differ, and looks up the most recent round's per-team points
+ * from the tail of `rounds`. All content lives in a single scrollable body inside a full-screen
+ * `Modal` so it always fits the viewport regardless of device size.
+ */
+export default function GameOverviewModal({ isOpen, onClose, teams = [], selectedGame = null, rounds = [], totalRounds = 0, inProgressRound = null }) {
+    const hasTwoTeams = teams.length === 2;
+    const winnerTeamId =
+        selectedGame?.status === 'finished' && hasTwoTeams && teams[0].current_score !== teams[1].current_score
+            ? (teams[0].current_score > teams[1].current_score ? teams[0].id : teams[1].id)
+            : null;
+
+    const lastCompletedRoundNumber = Number(selectedGame?.current_round_number ?? 0);
+    const activeRoundNumber = selectedGame?.status === 'in_progress'
+        ? lastCompletedRoundNumber + 1
+        : lastCompletedRoundNumber;
+
+    const lastRound = rounds.length > 0 ? rounds[rounds.length - 1] : null;
+    const targetPoints = selectedGame?.target_points ?? null;
+
+    return (
+        <Modal maxWidth="full" onClose={onClose} show={isOpen}>
+            <div className="flex h-full flex-col">
+                <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-slate-700">
+                    <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Game Overview</h3>
+                    <SecondaryButton onClick={onClose} type="button">
+                        Close
+                    </SecondaryButton>
+                </div>
+
+                <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-6">
+                    <div className="mx-auto flex max-w-3xl flex-col gap-8">
+                        <section aria-label="Team scores">
+                            <h4 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                                Score
+                            </h4>
+
+                            {teams.length === 0 ? (
+                                <p className="text-sm text-slate-500 dark:text-slate-400">No teams yet.</p>
+                            ) : (
+                                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                    {teams.map((team, index) => {
+                                        const otherTeam = teams[1 - index] ?? null;
+                                        const remaining = targetPoints != null
+                                            ? Math.max(0, targetPoints - team.current_score)
+                                            : null;
+
+                                        return (
+                                            <div
+                                                className="flex flex-col items-center gap-2 rounded-xl border border-slate-200 p-4 text-center dark:border-slate-700"
+                                                key={team.id}
+                                            >
+                                                <span className="text-sm font-medium text-slate-700 dark:text-slate-200">
+                                                    {team.name}
+                                                    {winnerTeamId === team.id && (
+                                                        <span className="ml-2 inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-900 dark:text-amber-300">
+                                                            Winner
+                                                        </span>
+                                                    )}
+                                                </span>
+                                                <span
+                                                    className={`inline-flex min-w-[3.5rem] items-center justify-center rounded-full px-4 py-1 text-2xl font-bold tabular-nums ${scoreChipCls(team.current_score, otherTeam?.current_score ?? null)}`}
+                                                >
+                                                    {team.current_score}
+                                                </span>
+                                                {remaining !== null && selectedGame?.status === 'in_progress' && (
+                                                    <span className="text-xs text-slate-500 dark:text-slate-400">
+                                                        {remaining} to target
+                                                    </span>
+                                                )}
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            )}
+                        </section>
+
+                        <section aria-label="Current round statistics">
+                            <h4 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                                Round Statistics
+                            </h4>
+
+                            <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                                <div className="rounded-xl border border-slate-200 p-3 text-center dark:border-slate-700">
+                                    <dt className="text-xs text-slate-500 dark:text-slate-400">Current Round</dt>
+                                    <dd className="text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                                        {activeRoundNumber > 0 ? activeRoundNumber : '—'}
+                                    </dd>
+                                </div>
+                                <div className="rounded-xl border border-slate-200 p-3 text-center dark:border-slate-700">
+                                    <dt className="text-xs text-slate-500 dark:text-slate-400">Rounds Played</dt>
+                                    <dd className="text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                                        {totalRounds}
+                                    </dd>
+                                </div>
+                                <div className="rounded-xl border border-slate-200 p-3 text-center dark:border-slate-700">
+                                    <dt className="text-xs text-slate-500 dark:text-slate-400">Target Points</dt>
+                                    <dd className="text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                                        {targetPoints ?? '—'}
+                                    </dd>
+                                </div>
+                                <div className="rounded-xl border border-slate-200 p-3 text-center dark:border-slate-700">
+                                    <dt className="text-xs text-slate-500 dark:text-slate-400">Game Status</dt>
+                                    <dd className="text-xl font-semibold capitalize text-slate-900 dark:text-slate-100">
+                                        {selectedGame?.status?.replace('_', ' ') ?? '—'}
+                                    </dd>
+                                </div>
+                            </dl>
+
+                            {lastRound && (
+                                <div className="mt-4 rounded-xl border border-slate-200 p-3 dark:border-slate-700">
+                                    <p className="mb-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+                                        Last recorded round ({lastRound.round_number})
+                                    </p>
+                                    <div className="flex flex-wrap gap-2">
+                                        {teams.map((team) => {
+                                            const teamScore = lastRound.scores?.find((s) => s.team_id === team.id) ?? null;
+
+                                            return (
+                                                <span
+                                                    className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-slate-700 dark:bg-slate-700 dark:text-slate-200"
+                                                    key={team.id}
+                                                >
+                                                    {team.name}: {teamScore ? teamScore.points : 0}
+                                                </span>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            )}
+
+                            {inProgressRound && (
+                                <div className="mt-4 rounded-xl border border-blue-200 bg-blue-50/60 p-3 dark:border-blue-800 dark:bg-blue-900/20">
+                                    <p className="mb-2 text-xs font-medium text-blue-700 dark:text-blue-300">
+                                        Round {inProgressRound.round_number} in progress
+                                    </p>
+                                    <div className="flex flex-wrap gap-2">
+                                        {teams.map((team) => {
+                                            const teamScore = inProgressRound.scores?.find((s) => s.team_id === team.id) ?? null;
+
+                                            return (
+                                                <span
+                                                    className="inline-flex items-center rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+                                                    key={team.id}
+                                                >
+                                                    {team.name}: {teamScore ? teamScore.points : 0}
+                                                </span>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            )}
+                        </section>
+                    </div>
+                </div>
+            </div>
+        </Modal>
+    );
+}
