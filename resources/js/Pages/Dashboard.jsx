@@ -32,6 +32,7 @@ export default function Dashboard() {
     const [roundsSection, setRoundsSection] = useState(null);
     const [historySection, setHistorySection] = useState(null);
     const [isOverviewOpen, setIsOverviewOpen] = useState(false);
+    const [inProgressRound, setInProgressRound] = useState(null);
 
     const { unlock: unlockBadgeSound, play: playBadgeSound } = useWinnerSound();
     const { fire: fireConfetti, burst: burstConfetti } = useConfetti();
@@ -242,6 +243,7 @@ export default function Dashboard() {
                         historySectionRef={setHistorySection}
                         initialTeams={initialTeams}
                         isFetching={isFetching}
+                        onInProgressRoundChange={setInProgressRound}
                         onRoundRecorded={handleRoundRecorded}
                         sectionRef={setRoundsSection}
                         selectedGame={selectedGame}
@@ -266,6 +268,7 @@ export default function Dashboard() {
 
             <GameOverviewModal
                 isOpen={isOverviewOpen}
+                inProgressRound={inProgressRound}
                 onClose={() => setIsOverviewOpen(false)}
                 rounds={initialRounds}
                 selectedGame={selectedGame}

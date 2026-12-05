@@ -30,7 +30,7 @@ import useScoringAlerts from '@/hooks/useScoringAlerts';
 const EMPTY_ROUNDS = [];
 const EMPTY_TEAMS = [];
 
-export default function RoundsCard({ selectedGame, initialTeams = EMPTY_TEAMS, initialRounds = EMPTY_ROUNDS, initialHasMoreRounds = false, initialTotalRounds = 0, onRoundRecorded, isFetching = false, hasTwoTeams = false, hasCutter = true, roundRoles = [], sectionRef = null, historySectionRef = null }) {
+export default function RoundsCard({ selectedGame, initialTeams = EMPTY_TEAMS, initialRounds = EMPTY_ROUNDS, initialHasMoreRounds = false, initialTotalRounds = 0, onRoundRecorded, isFetching = false, hasTwoTeams = false, hasCutter = true, roundRoles = [], sectionRef = null, historySectionRef = null, onInProgressRoundChange = null }) {
     const [collapsed, setCollapsed] = useState(true);
     const [teams, setTeams] = useState(initialTeams);
     const playerCount = teams.reduce(
@@ -1093,6 +1093,24 @@ export default function RoundsCard({ selectedGame, initialTeams = EMPTY_TEAMS, i
     const playerCountMismatch =
         teams.length === 2 && teams[0].players.length !== teams[1].players.length;
     const showScoringForm = !playerCountMismatch && (hasTwoTeams || teams.length >= 2);
+
+    // Surface the round currently being scored (not yet submitted) to the parent so it can be
+    // shown elsewhere (e.g. the floating Game Overview modal) without duplicating the scoring
+    // form's live input state. Reports null whenever there is no active in-progress round to show.
+    useEffect(() => {
+        if (! onInProgressRoundChange) return;
+
+        if (selectedGame?.status !== 'in_progress' || ! showScoringForm || elements.length === 0) {
+            onInProgressRoundChange(null);
+            return;
+        }
+
+        onInProgressRoundChange({
+            round_number: nextRound,
+            scores: teams.map((team) => ({ team_id: team.id, points: computeTeamScore(team.id) })),
+        });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- safe: computeTeamScore closes over baseInputs/cardInputs/elements, which are already tracked below
+    }, [onInProgressRoundChange, selectedGame?.status, showScoringForm, elements, teams, baseInputs, cardInputs, nextRound]);
 
     const currentRoundRolesForPanel = roundRoles.find(
         (r) => Number(r.round_number) === nextRound,
