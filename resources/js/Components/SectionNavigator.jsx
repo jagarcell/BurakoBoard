@@ -5,7 +5,7 @@ import SectionIcon from '@/Components/SectionIcon';
  * SectionNavigator
  *
  * A floating, vertically-centered navigation bar docked to the right edge of the
- * viewport. Hidden by default behind a small pull-arrow, it lists an icon per
+ * viewport. Hidden by default behind a small pull-arrow above it, it lists an icon per
  * dashboard section and scrolls the matching section to the top of the page
  * when clicked.
  *
@@ -57,12 +57,12 @@ export default function SectionNavigator({ sections }) {
         <Fragment>
             <nav
                 aria-label="Section navigator"
-                className="fixed right-0 top-1/2 z-40 flex max-h-[50vh] -translate-y-1/2 items-center"
+                className="fixed right-0 top-1/2 z-40 flex max-h-[50vh] -translate-y-1/2 flex-col items-end"
             >
                 <button
                     aria-expanded={open}
                     aria-label={open ? 'Hide section navigator' : 'Show section navigator'}
-                    className="flex h-11 max-h-[50vh] w-6 items-center justify-center rounded-l-lg bg-slate-200/50 text-slate-800 shadow-sm transition-colors hover:bg-slate-300/80 dark:bg-slate-700/50 dark:text-slate-100 dark:hover:bg-slate-600/80"
+                    className={`flex h-11 shrink-0 items-center justify-center bg-slate-200/50 text-slate-800 shadow-sm transition-colors hover:bg-slate-300/80 dark:bg-slate-700/50 dark:text-slate-100 dark:hover:bg-slate-600/80 ${open ? 'w-12 rounded-tl-lg' : 'w-6 rounded-l-lg'}`}
                     onClick={() => setOpen((prev) => !prev)}
                     type="button"
                 >
@@ -72,7 +72,7 @@ export default function SectionNavigator({ sections }) {
                 </button>
 
                 {open && (
-                    <div className="max-h-[50vh] w-12 overflow-y-auto rounded-l-lg bg-slate-200/50 text-slate-800 shadow-sm dark:bg-slate-700/50 dark:text-slate-100">
+                    <div className="min-h-0 w-12 overflow-y-auto rounded-bl-lg bg-slate-200/50 text-slate-800 shadow-sm dark:bg-slate-700/50 dark:text-slate-100">
                         {sections.map((section, index) => (
                             <div className="flex flex-col items-center" key={section.name}>
                                 {index > 0 && (
