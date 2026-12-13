@@ -36,14 +36,28 @@ describe('SectionNavigator', () => {
 
         const toggle = screen.getByRole('button', { name: 'Show section navigator' });
         expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        expect(toggle).toHaveClass('w-6', 'rounded-l-lg', 'justify-center');
         expect(toggle.querySelector('path')).toHaveAttribute('d', 'm15 18-6-6 6-6');
 
         fireEvent.click(toggle);
 
         const openToggle = screen.getByRole('button', { name: 'Hide section navigator' });
         expect(openToggle).toHaveAttribute('aria-expanded', 'true');
+        expect(openToggle).toHaveClass('w-12', 'rounded-tl-lg', 'justify-center');
+        expect(openToggle).not.toHaveClass('w-6', 'rounded-l-lg');
         expect(openToggle.querySelector('path')).toHaveAttribute('d', 'm9 18 6-6-6-6');
         expect(screen.getByRole('button', { name: 'Home' })).toBeInTheDocument();
+
+        const navigator = screen.getByRole('navigation', { name: 'Section navigator' });
+        expect(navigator).toHaveClass('flex-col');
+        expect(navigator.firstElementChild).toBe(openToggle);
+        expect(navigator.lastElementChild).toContainElement(screen.getByRole('button', { name: 'Home' }));
+
+        fireEvent.click(openToggle);
+        expect(screen.getByRole('button', { name: 'Show section navigator' }))
+            .toHaveClass('w-6', 'rounded-l-lg');
+        expect(screen.getByRole('button', { name: 'Show section navigator' })).toHaveAttribute('aria-expanded', 'false');
+        expect(screen.queryByRole('button', { name: 'Home' })).not.toBeInTheDocument();
     });
 
     it('scrolls every section flush to the top, adding spacer height for the last section if needed', () => {
