@@ -2,16 +2,19 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import api from '@/api/client';
 import useEchoReconnect from '@/hooks/useEchoReconnect';
 
-export default function useScoringAlerts(gameId, isHost, roundNumber) {
+export default function useScoringAlerts(gameId, isHost, roundNumber, viewerId) {
     const [alerts, setAlerts] = useState([]);
     const [error, setError] = useState('');
-    const [notice, setNotice] = useState('');
+    const [receiptError, setReceiptError] = useState('');
     const [soundEnabled, setSoundEnabled] = useState(false);
     const [soundError, setSoundError] = useState('');
     const [alertBeat, setAlertBeat] = useState(false);
     const audio = useRef(null);
     const removed = useRef(new Set());
     const pending = useRef(new Set());
+    const received = useRef(new Set());
+    const receiving = useRef(new Set());
+    const failedReceipts = useRef(new Set());
     const changes = useRef([]);
     const generation = useRef(0);
     const refreshSequence = useRef(0);
@@ -19,17 +22,21 @@ export default function useScoringAlerts(gameId, isHost, roundNumber) {
 
     const applyChange = useCallback((list, change) => {
         const ids = change.removed_ids ?? [];
-        const next = list.filter((alert) => !ids.includes(alert.id));
-        if (change.alert && !removed.current.has(change.alert.id) && !pending.current.has(change.alert.id) && !next.some((a) => a.id === change.alert.id)) {
-            next.push(change.alert);
+        const receiptIds = change.received_ids ?? [];
+        const next = list.filter((alert) => !ids.includes(alert.id)).map((alert) =>
+            receiptIds.includes(alert.id) ? { ...alert, received: true } : alert,
+        );
+        if (change.alert && (isHost || (viewerId != null && change.alert.viewer_id === viewerId)) && !removed.current.has(change.alert.id) && !pending.current.has(change.alert.id) && !next.some((a) => a.id === change.alert.id)) {
+            next.push({ ...change.alert, received: change.alert.received || received.current.has(change.alert.id) });
         }
         return next;
-    }, []);
+    }, [isHost, viewerId]);
 
     const refresh = useCallback(async () => {
         if (!gameId) return;
         const current = generation.current;
         const sequence = ++refreshSequence.current;
+        failedReceipts.current.clear();
         refreshing.current = true;
         const start = changes.current.length;
         try {
@@ -37,12 +44,13 @@ export default function useScoringAlerts(gameId, isHost, roundNumber) {
             if (current !== generation.current || sequence !== refreshSequence.current) return;
             const snapshot = response.data?.data?.alerts;
             if (!Array.isArray(snapshot)) throw new Error('Invalid scoring alerts response');
-            const currentAlerts = snapshot.filter((alert) => !removed.current.has(alert.id) && !pending.current.has(alert.id));
+            const currentAlerts = snapshot.filter((alert) => (isHost || (viewerId != null && alert.viewer_id === viewerId)) && !removed.current.has(alert.id) && !pending.current.has(alert.id))
+                .map((alert) => ({ ...alert, received: alert.received || received.current.has(alert.id) }));
             setAlerts(changes.current.slice(start).reduce(applyChange, currentAlerts));
             changes.current = [];
             refreshing.current = false;
             setError('');
-            setNotice('');
+            if (failedReceipts.current.size === 0) setReceiptError('');
         } catch {
             if (current === generation.current && sequence === refreshSequence.current) {
                 changes.current = [];
@@ -50,7 +58,7 @@ export default function useScoringAlerts(gameId, isHost, roundNumber) {
                 setError('Could not load scoring alerts. Reconnect and try again.');
             }
         }
-    }, [gameId, applyChange]);
+    }, [gameId, isHost, viewerId, applyChange]);
     useEchoReconnect(refresh);
 
     useEffect(() => {
@@ -59,12 +67,17 @@ export default function useScoringAlerts(gameId, isHost, roundNumber) {
         refreshing.current = false;
         removed.current = new Set();
         pending.current = new Set();
+        received.current = new Set();
+        receiving.current = new Set();
+        failedReceipts.current = new Set();
         setAlerts([]);
         setError('');
+        setReceiptError('');
         if (!gameId) return;
         const channel = window.Echo?.private(`game.${gameId}`);
         const onChange = (change) => {
             (change.removed_ids ?? []).forEach((id) => removed.current.add(id));
+            (change.received_ids ?? []).forEach((id) => received.current.add(id));
             if (refreshing.current) changes.current.push(change);
             setAlerts((current) => applyChange(current, change));
         };
@@ -78,22 +91,58 @@ export default function useScoringAlerts(gameId, isHost, roundNumber) {
     }, [gameId, isHost, refresh, applyChange]);
 
     const requestAlert = useCallback(async (teamId, inputKey) => {
+        const currentGeneration = generation.current;
         try {
             const response = await api.post(`/games/${gameId}/scoring-alerts`, {
                 team_id: teamId, round_number: roundNumber, input_key: String(inputKey),
             });
+            if (currentGeneration !== generation.current) return;
+            const alert = response.data?.data?.alert;
+            if (!alert || alert.viewer_id !== viewerId) throw new Error('Invalid scoring alert response');
+            const change = { alert };
+            if (refreshing.current) changes.current.push(change);
+            setAlerts((current) => applyChange(current, change));
             if (response.data?.data?.broadcast_delivered === false) {
                 setError('Alert saved, but live delivery failed. The host must reconnect to see it.');
-                setNotice('');
             } else {
                 setError('');
-                setNotice('Alert saved for the host.');
             }
         } catch {
-            setNotice('');
-            setError('Could not send the scoring alert. Please try again.');
+            if (currentGeneration === generation.current) {
+                setError('Could not send the scoring alert. Please try again.');
+            }
         }
-    }, [gameId, roundNumber]);
+    }, [gameId, roundNumber, viewerId, applyChange]);
+
+    useEffect(() => {
+        if (!isHost || !gameId) return;
+        const ids = alerts.filter((alert) => !alert.received && !receiving.current.has(alert.id) && !failedReceipts.current.has(alert.id))
+            .map((alert) => alert.id);
+        if (!ids.length) return;
+
+        const currentGeneration = generation.current;
+        ids.forEach((id) => receiving.current.add(id));
+        api.post(`/games/${gameId}/scoring-alerts/receive`, { ids }).then((response) => {
+            if (currentGeneration !== generation.current) return;
+            const receiptIds = response.data?.data?.received_ids;
+            if (!Array.isArray(receiptIds)) throw new Error('Invalid scoring alert receipt response');
+            receiptIds.forEach((id) => received.current.add(id));
+            const missingIds = ids.filter((id) => !receiptIds.includes(id));
+            missingIds.forEach((id) => removed.current.add(id));
+            const change = { received_ids: receiptIds, removed_ids: missingIds };
+            if (refreshing.current) changes.current.push(change);
+            setAlerts((current) => applyChange(current, change));
+            setReceiptError(response.data?.data?.broadcast_delivered === false
+                ? 'Receipt saved, but viewers must reconnect to see it.'
+                : failedReceipts.current.size ? 'Could not confirm alert receipt. Reconnect and try again.' : '');
+        }).catch(() => {
+            if (currentGeneration !== generation.current) return;
+            ids.forEach((id) => failedReceipts.current.add(id));
+            setReceiptError('Could not confirm alert receipt. Reconnect and try again.');
+        }).finally(() => {
+            if (currentGeneration === generation.current) ids.forEach((id) => receiving.current.delete(id));
+        });
+    }, [alerts, gameId, isHost, applyChange]);
 
     const acknowledge = useCallback(async (teamId, inputKey) => {
         const acknowledged = alerts.filter((a) => a.team_id === teamId && a.input_key === String(inputKey));
@@ -116,7 +165,8 @@ export default function useScoringAlerts(gameId, isHost, roundNumber) {
             ids.forEach((id) => pending.current.delete(id));
             setAlerts((current) => [
                 ...current,
-                ...acknowledged.filter((a) => !removed.current.has(a.id) && !current.some((item) => item.id === a.id)),
+                ...acknowledged.filter((a) => !removed.current.has(a.id) && !current.some((item) => item.id === a.id))
+                    .map((a) => ({ ...a, received: a.received || received.current.has(a.id) })),
             ]);
             setError('Could not acknowledge the scoring alert. Please try again.');
         }
@@ -205,5 +255,6 @@ export default function useScoringAlerts(gameId, isHost, roundNumber) {
         context?.close().catch((error) => console.error('Could not close scoring alert audio', error));
     }, []);
 
-    return { alerts, alertBeat, error: error || (isHost ? soundError : ''), notice, requestAlert, acknowledge };
+    const notice = !isHost && alerts.length > 0 ? 'Alert saved for the host.' : '';
+    return { alerts, alertBeat, error: error || receiptError || (isHost ? soundError : ''), notice, requestAlert, acknowledge };
 }

@@ -21,6 +21,8 @@ class ScoringAlertResource extends JsonResource
             'team_id' => $this->team_id,
             'round_number' => $this->round_number,
             'input_key' => $this->input_key,
+            'viewer_id' => $this->viewer_id,
+            'received' => $this->received_at !== null,
         ];
     }
 }

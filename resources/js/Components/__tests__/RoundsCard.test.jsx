@@ -8,6 +8,7 @@ const scoringAlertState = vi.hoisted(() => ({
     alerts: [],
     alertBeat: false,
     error: '',
+    notice: '',
     requestAlert: vi.fn(),
     acknowledge: vi.fn(),
 }));
@@ -79,6 +80,7 @@ describe('RoundsCard', () => {
         scoringAlertState.alerts = [];
         scoringAlertState.alertBeat = false;
         scoringAlertState.error = '';
+        scoringAlertState.notice = '';
         // Each test gets a working base-elements GET response so the form renders
         api.get.mockResolvedValue(elementsResponse);
     });
@@ -2464,6 +2466,22 @@ describe('RoundsCard', () => {
         const totalLabels = screen.getAllByText('Total:');
         expect(roundLabels).toHaveLength(2);
         expect(totalLabels).toHaveLength(2);
+    });
+
+    it('shows the viewer receipt highlight and clears it after acknowledgment', async () => {
+        const viewerGame = { ...selectedGame, user_role: 'viewer' };
+        scoringAlertState.alerts = [{ id: 8, team_id: 10, input_key: '1', received: true }];
+        scoringAlertState.notice = 'Alert saved for the host.';
+        const { rerender } = render(<RoundsCard hasTwoTeams initialRounds={[]} initialTeams={[teamA, teamB]} selectedGame={viewerGame} />);
+        const [alpha] = await screen.findAllByLabelText('Burako');
+        expect(alpha.parentElement).toHaveClass('outline-yellow-500');
+        expect(screen.getByRole('status')).toHaveTextContent('Alert saved for the host.');
+
+        scoringAlertState.alerts = [];
+        scoringAlertState.notice = '';
+        rerender(<RoundsCard hasTwoTeams initialRounds={[]} initialTeams={[teamA, teamB]} selectedGame={viewerGame} />);
+        expect(alpha.parentElement).not.toHaveClass('outline-yellow-500');
+        expect(screen.queryByRole('status')).not.toBeInTheDocument();
     });
 
     it('shows correct round and total score chips in the viewer UI based on accrued rounds and live draft', async () => {

@@ -20,6 +20,10 @@ import PlayerCircle from '@/Components/PlayerCircle';
  * @param {function}     props.onToggleCircle              - (e, roundNumber) => void — circle toggle handler.
  * @param {boolean}      props.isCreatorLive               - True when the game creator currently has this game selected; controls Live badge visibility.
  * @param {number}       props.playerCount                 - Total seated players; controls dual comodin canastra entries.
+ * @param {Array}        props.alerts                      - This viewer's outstanding scoring alerts and receipt states.
+ * @param {function}     props.onRequestAlert              - Sends a scoring alert for a team and input.
+ * @param {string}       props.alertError                  - Alert delivery or synchronization error.
+ * @param {string}       props.alertNotice                 - Notice while this viewer has outstanding alerts.
  * @return {JSX.Element}
  *
  * Logic: Receives all state as props from RoundsCard and renders the live read-only
@@ -49,6 +53,7 @@ export default function ViewerRoundPanel({
     onRequestAlert,
     alertError,
     alertNotice,
+    alerts = [],
 }) {
     // Active team tab for mobile (stacked) layout — only one team's panel is shown at a time.
     const [activeTeamTab, setActiveTeamTab] = useState(teams[0]?.id ?? null);
@@ -257,6 +262,7 @@ export default function ViewerRoundPanel({
                                             teamId={team.id}
                                             values={baseInputs[team.id] ?? {}}
                                             playerCount={playerCount}
+                                            receivedAlertKeys={alerts.filter((alert) => alert.team_id === team.id && alert.received).map((alert) => alert.input_key)}
                                             onRequestAlert={(key) => onRequestAlert?.(team.id, key)}
                                         />
                                     )}

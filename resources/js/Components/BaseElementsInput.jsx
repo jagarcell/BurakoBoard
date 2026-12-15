@@ -27,24 +27,29 @@ const CardPointsScanner = lazy(() => import('@/Components/CardPointsScanner'));
  * @param {boolean}  showBaseElements - When false, all input sections (Check Achievements, Quantity,
  *                                      and Cards) are hidden; only the Score total remains visible.
  * @param {number}   playerCount      - Total players in the game; 5+ renders dual comodin canastra entries.
+ * @param {string[]} alertKeys       - Inputs awaiting host acknowledgment.
+ * @param {string[]} receivedAlertKeys - Viewer inputs confirmed as received by the host.
  *
  * Logic: When an element has a non-zero `penalty` value and is not active (boolean unchecked or
  * quantity = 0), the points slot displays the penalty as a negative score (e.g. −100 pts) in
  * rose/red text, giving the user a visual cue that a deduction will be applied.
  */
-export default function BaseElementsInput({ elements, teamId, values = {}, onChange, errors = {}, cardsInHand = 0, cardsOnTable = 0, onCardsChange, cardErrors = {}, readOnly = false, showBaseElements = true, amendedElementIds = [], amendedCardFields = {}, showCardScanner = true, onEditingStart, playerCount = 0, alertKeys = [], onRequestAlert, onAcknowledgeAlert }) {
+export default function BaseElementsInput({ elements, teamId, values = {}, onChange, errors = {}, cardsInHand = 0, cardsOnTable = 0, onCardsChange, cardErrors = {}, readOnly = false, showBaseElements = true, amendedElementIds = [], amendedCardFields = {}, showCardScanner = true, onEditingStart, playerCount = 0, alertKeys = [], receivedAlertKeys = [], onRequestAlert, onAcknowledgeAlert }) {
     const [scannerTarget, setScannerTarget] = useState(null);
     const lastTap = useRef(null);
     const lastTouch = useRef(0);
     const touchStart = useRef(null);
     const alertControl = (key, control) => {
         const marked = alertKeys.includes(String(key));
+        const confirmed = receivedAlertKeys.includes(String(key));
         return (
             <div
-                className={`inline-flex ${marked ? 'outline outline-2 outline-red-600 outline-offset-2' : ''} ${readOnly && onRequestAlert ? '[&_input]:pointer-events-none [&_button]:pointer-events-none' : ''}`}
+                className={`inline-flex ${marked ? 'outline outline-2 outline-red-600 outline-offset-2' : confirmed ? 'outline outline-2 outline-yellow-500 outline-offset-2' : ''} ${readOnly && onRequestAlert ? '[&_input]:pointer-events-none [&_button]:pointer-events-none' : ''}`}
                 role={onRequestAlert ? 'button' : undefined}
                 tabIndex={onRequestAlert ? 0 : undefined}
                 aria-label={onRequestAlert ? `Alert host about scoring input ${key}` : undefined}
+                aria-description={onRequestAlert && confirmed ? 'Received by host' : undefined}
+                title={onRequestAlert && confirmed ? 'Received by host' : undefined}
                 onKeyDown={onRequestAlert ? (event) => {
                     if (event.key === 'Enter' || event.key === ' ') {
                         event.preventDefault();
