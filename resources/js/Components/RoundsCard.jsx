@@ -30,7 +30,7 @@ import useScoringAlerts from '@/hooks/useScoringAlerts';
 const EMPTY_ROUNDS = [];
 const EMPTY_TEAMS = [];
 
-export default function RoundsCard({ selectedGame, initialTeams = EMPTY_TEAMS, initialRounds = EMPTY_ROUNDS, initialHasMoreRounds = false, initialTotalRounds = 0, onRoundRecorded, isFetching = false, hasTwoTeams = false, hasCutter = true, roundRoles = [], sectionRef = null, historySectionRef = null, onInProgressRoundChange = null }) {
+export default function RoundsCard({ selectedGame, initialTeams = EMPTY_TEAMS, initialRounds = EMPTY_ROUNDS, initialHasMoreRounds = false, initialTotalRounds = 0, onRoundRecorded, isFetching = false, hasTwoTeams = false, hasCutter = true, roundRoles = [], sectionRef = null, historySectionRef = null, onInProgressRoundChange = null, viewerId = null }) {
     const [collapsed, setCollapsed] = useState(true);
     const [teams, setTeams] = useState(initialTeams);
     const playerCount = teams.reduce(
@@ -1022,7 +1022,7 @@ export default function RoundsCard({ selectedGame, initialTeams = EMPTY_TEAMS, i
         notice: scoringAlertNotice,
         requestAlert: requestScoringAlert,
         acknowledge: acknowledgeScoringAlert,
-    } = useScoringAlerts(selectedGame?.id, selectedGame?.user_role === 'creator', nextRound);
+    } = useScoringAlerts(selectedGame?.id, selectedGame?.user_role === 'creator', nextRound, viewerId);
 
     /**
      * Load the next page of earlier rounds and prepend them to the history.
@@ -1227,6 +1227,7 @@ export default function RoundsCard({ selectedGame, initialTeams = EMPTY_TEAMS, i
                             onRequestAlert={requestScoringAlert}
                             alertError={scoringAlertError}
                             alertNotice={scoringAlertNotice}
+                            alerts={scoringAlerts}
                         />
                     ) : (
                         <div className="relative border-b border-slate-100 dark:border-slate-700 px-6 py-5">

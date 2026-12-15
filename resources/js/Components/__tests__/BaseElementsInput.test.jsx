@@ -51,6 +51,15 @@ describe('BaseElementsInput', () => {
         expect(screen.getByLabelText('Clean Canastra').parentElement.parentElement).not.toHaveClass('outline-red-600');
     });
 
+    it('marks only viewer inputs confirmed as received by the host', () => {
+        const { rerender } = render(<BaseElementsInput elements={elements} teamId={10} readOnly onRequestAlert={vi.fn()} receivedAlertKeys={['1']} />);
+        expect(screen.getByRole('button', { name: 'Alert host about scoring input 1' })).toHaveClass('outline-yellow-500');
+        expect(screen.getByRole('button', { name: 'Alert host about scoring input 1' })).toHaveAccessibleDescription('Received by host');
+        expect(screen.getByRole('button', { name: 'Alert host about scoring input 2' })).not.toHaveClass('outline-yellow-500');
+        rerender(<BaseElementsInput elements={elements} teamId={10} readOnly onRequestAlert={vi.fn()} receivedAlertKeys={[]} />);
+        expect(screen.getByRole('button', { name: 'Alert host about scoring input 1' })).not.toHaveClass('outline-yellow-500');
+    });
+
     it('renders a checkbox for boolean elements', () => {
         render(
             <BaseElementsInput

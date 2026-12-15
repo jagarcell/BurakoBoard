@@ -1,5 +1,6 @@
 import { act, fireEvent, renderHook, waitFor } from '@testing-library/react';
 import useScoringAlerts from '@/hooks/useScoringAlerts';
+import useEchoReconnect from '@/hooks/useEchoReconnect';
 import api from '@/api/client';
 
 vi.mock('@/api/client', () => ({ default: { get: vi.fn(), post: vi.fn() } }));
@@ -19,7 +20,13 @@ describe('useScoringAlerts', () => {
         };
         window.Echo = { private: vi.fn(() => channel) };
         api.get.mockResolvedValue({ data: { data: { alerts: [] } } });
-        api.post.mockResolvedValue({ data: {} });
+        api.post.mockImplementation((url, payload) => {
+            if (url.endsWith('/receive')) {
+                return Promise.resolve({ data: { data: { received_ids: payload.ids, broadcast_delivered: true } } });
+            }
+            if (url.endsWith('/acknowledge')) return Promise.resolve({ data: { data: {} } });
+            return Promise.resolve({ data: { data: { alert: { id: 1, viewer_id: 7, ...payload, received: false }, broadcast_delivered: true } } });
+        });
     });
 
     afterEach(() => {
@@ -51,6 +58,23 @@ describe('useScoringAlerts', () => {
         expect(result.current.error).toMatch(/could not acknowledge/i);
     });
 
+    it('retains a concurrent receipt if acknowledgment fails', async () => {
+        api.get.mockResolvedValue({ data: { data: { alerts: [{ id: 1, team_id: 2, input_key: '1', received: false }] } } });
+        api.post.mockImplementation((url) => url.endsWith('/receive')
+            ? new Promise(() => {})
+            : Promise.reject(new Error('offline')));
+        const { result } = renderHook(() => useScoringAlerts(5, true, 1));
+        await waitFor(() => expect(result.current.alerts).toHaveLength(1));
+        let acknowledgement;
+        act(() => {
+            acknowledgement = result.current.acknowledge(2, '1');
+            handler({ received_ids: [1] });
+        });
+        await act(() => acknowledgement);
+        expect(result.current.alerts[0].received).toBe(true);
+        expect(result.current.error).toMatch(/could not acknowledge/i);
+    });
+
     it('merges a live alert received while the initial snapshot is loading', async () => {
         let resolve;
         api.get.mockReturnValue(new Promise((done) => { resolve = done; }));
@@ -61,18 +85,153 @@ describe('useScoringAlerts', () => {
     });
 
     it('requests the correct team, input and round', async () => {
-        const { result } = renderHook(() => useScoringAlerts(5, false, 3));
+        const { result } = renderHook(() => useScoringAlerts(5, false, 3, 7));
         await act(() => result.current.requestAlert(2, '1:2'));
         expect(api.post).toHaveBeenCalledWith('/games/5/scoring-alerts', {
             team_id: 2, round_number: 3, input_key: '1:2',
         });
+        expect(result.current.notice).toBe('Alert saved for the host.');
     });
 
     it('reports when an alert is saved but live broadcast fails', async () => {
-        api.post.mockResolvedValue({ data: { data: { broadcast_delivered: false } } });
-        const { result } = renderHook(() => useScoringAlerts(5, false, 3));
+        api.post.mockResolvedValue({ data: { data: { alert: { id: 1, viewer_id: 7, team_id: 2, input_key: '1', received: false }, broadcast_delivered: false } } });
+        const { result } = renderHook(() => useScoringAlerts(5, false, 3, 7));
         await act(() => result.current.requestAlert(2, '1'));
         expect(result.current.error).toMatch(/saved, but live delivery failed/i);
+    });
+
+    it('confirms host receipt and retains alerts until acknowledgment', async () => {
+        const { result } = renderHook(() => useScoringAlerts(5, true, 1));
+        await waitFor(() => expect(api.get).toHaveBeenCalled());
+        act(() => handler({ alert: { id: 1, team_id: 2, input_key: '1', received: false } }));
+        await waitFor(() => expect(api.post).toHaveBeenCalledWith('/games/5/scoring-alerts/receive', { ids: [1] }));
+        await waitFor(() => expect(result.current.alerts[0].received).toBe(true));
+        expect(result.current.alerts).toHaveLength(1);
+    });
+
+    it('keeps a viewer notice and confirmed marks until all their own alerts are acknowledged', async () => {
+        const { result } = renderHook(() => useScoringAlerts(5, false, 1, 7));
+        await waitFor(() => expect(api.get).toHaveBeenCalled());
+        act(() => {
+            handler({ alert: { id: 1, viewer_id: 7, team_id: 2, input_key: '1', received: false } });
+            handler({ alert: { id: 2, viewer_id: 7, team_id: 2, input_key: '2', received: false } });
+            handler({ alert: { id: 3, viewer_id: 8, team_id: 2, input_key: '1', received: false } });
+            handler({ received_ids: [1, 3] });
+        });
+        expect(result.current.alerts).toEqual([
+            expect.objectContaining({ id: 1, received: true }),
+            expect.objectContaining({ id: 2, received: false }),
+        ]);
+        expect(result.current.notice).toBe('Alert saved for the host.');
+
+        act(() => handler({ removed_ids: [1, 3] }));
+        expect(result.current.alerts.map((alert) => alert.id)).toEqual([2]);
+        expect(result.current.notice).toBe('Alert saved for the host.');
+        act(() => handler({ removed_ids: [2] }));
+        expect(result.current.notice).toBe('');
+    });
+
+    it('handles receipt and acknowledgment arriving before the creation response', async () => {
+        let resolve;
+        api.post.mockReturnValue(new Promise((done) => { resolve = done; }));
+        const { result } = renderHook(() => useScoringAlerts(5, false, 1, 7));
+        await waitFor(() => expect(api.get).toHaveBeenCalled());
+        let request;
+        act(() => { request = result.current.requestAlert(2, '1'); });
+        act(() => handler({ received_ids: [1] }));
+        await act(async () => {
+            resolve({ data: { data: { alert: { id: 1, viewer_id: 7, team_id: 2, input_key: '1', received: false } } } });
+            await request;
+        });
+        expect(result.current.alerts[0].received).toBe(true);
+
+        act(() => handler({ removed_ids: [1] }));
+        expect(result.current.notice).toBe('');
+    });
+
+    it('does not resurrect an alert acknowledged before its creation response', async () => {
+        let resolve;
+        api.post.mockReturnValue(new Promise((done) => { resolve = done; }));
+        const { result } = renderHook(() => useScoringAlerts(5, false, 1, 7));
+        await waitFor(() => expect(api.get).toHaveBeenCalled());
+        let request;
+        act(() => { request = result.current.requestAlert(2, '1'); });
+        act(() => handler({ removed_ids: [1] }));
+        await act(async () => {
+            resolve({ data: { data: { alert: { id: 1, viewer_id: 7, team_id: 2, input_key: '1', received: false } } } });
+            await request;
+        });
+        expect(result.current.alerts).toEqual([]);
+        expect(result.current.notice).toBe('');
+    });
+
+    it('restores only the current viewer’s received alerts from a snapshot', async () => {
+        api.get.mockResolvedValue({ data: { data: { alerts: [
+            { id: 1, viewer_id: 7, team_id: 2, input_key: '1', received: true },
+            { id: 2, viewer_id: 8, team_id: 2, input_key: '2', received: true },
+        ] } } });
+        const { result } = renderHook(() => useScoringAlerts(5, false, 1, 7));
+        await waitFor(() => expect(result.current.alerts).toHaveLength(1));
+        expect(result.current.alerts[0]).toEqual(expect.objectContaining({ id: 1, received: true }));
+        expect(result.current.notice).toBe('Alert saved for the host.');
+    });
+
+    it('reports receipt failure without acknowledging the alert', async () => {
+        api.post.mockRejectedValue(new Error('offline'));
+        const { result } = renderHook(() => useScoringAlerts(5, true, 1));
+        await waitFor(() => expect(api.get).toHaveBeenCalled());
+        act(() => handler({ alert: { id: 1, team_id: 2, input_key: '1', received: false } }));
+        await waitFor(() => expect(result.current.error).toMatch(/could not confirm alert receipt/i));
+        expect(result.current.alerts).toHaveLength(1);
+        expect(api.post).toHaveBeenCalledTimes(1);
+    });
+
+    it('retries failed host receipts after reconnecting', async () => {
+        api.get.mockResolvedValue({ data: { data: { alerts: [{ id: 1, team_id: 2, input_key: '1', received: false }] } } });
+        api.post.mockRejectedValueOnce(new Error('offline'));
+        const { result } = renderHook(() => useScoringAlerts(5, true, 1));
+        await waitFor(() => expect(result.current.error).toMatch(/could not confirm alert receipt/i));
+
+        await act(async () => useEchoReconnect.mock.calls.at(-1)[0]());
+        await waitFor(() => expect(result.current.alerts[0].received).toBe(true));
+        expect(result.current.error).toBe('');
+        expect(api.post).toHaveBeenCalledTimes(2);
+    });
+
+    it('synchronizes a viewer and host through receipt and acknowledgment', async () => {
+        const listeners = new Set();
+        const publish = (change) => listeners.forEach((listener) => listener(change));
+        window.Echo.private = vi.fn(() => ({
+            listen: vi.fn((name, callback) => { listeners.add(callback); }),
+            subscribed: vi.fn((callback) => callback()),
+            stopListening: vi.fn((name, callback) => { listeners.delete(callback); }),
+        }));
+        api.post.mockImplementation((url, payload) => {
+            if (url.endsWith('/receive')) {
+                publish({ received_ids: payload.ids });
+                return Promise.resolve({ data: { data: { received_ids: payload.ids, broadcast_delivered: true } } });
+            }
+            if (url.endsWith('/acknowledge')) {
+                publish({ removed_ids: payload.ids });
+                return Promise.resolve({ data: { data: { broadcast_delivered: true } } });
+            }
+            const alert = { id: 1, viewer_id: 7, ...payload, received: false };
+            publish({ alert });
+            return Promise.resolve({ data: { data: { alert, broadcast_delivered: true } } });
+        });
+
+        const host = renderHook(() => useScoringAlerts(5, true, 1));
+        const viewer = renderHook(() => useScoringAlerts(5, false, 1, 7));
+        await waitFor(() => expect(api.get).toHaveBeenCalledTimes(2));
+        await act(() => viewer.result.current.requestAlert(2, '1'));
+        await waitFor(() => expect(viewer.result.current.alerts[0]?.received).toBe(true));
+        expect(viewer.result.current.notice).toBe('Alert saved for the host.');
+        expect(host.result.current.alerts).toHaveLength(1);
+
+        await act(() => host.result.current.acknowledge(2, '1'));
+        expect(host.result.current.alerts).toEqual([]);
+        expect(viewer.result.current.alerts).toEqual([]);
+        expect(viewer.result.current.notice).toBe('');
     });
 
     it.each(['click', 'touchEnd', 'keyDown'])('unlocks audio on a %s gesture before a game is selected', async (gesture) => {
@@ -221,7 +380,7 @@ describe('useScoringAlerts', () => {
         const { result } = renderHook(() => useScoringAlerts(5, true, 1));
         await waitFor(() => expect(api.get).toHaveBeenCalled());
         vi.useFakeTimers();
-        act(() => handler({ alert: { id: 1, team_id: 2, input_key: '1' } }));
+        await act(async () => handler({ alert: { id: 1, team_id: 2, input_key: '1' } }));
         expect(result.current.alertBeat).toBe(true);
         act(() => vi.advanceTimersByTime(200));
         expect(result.current.alertBeat).toBe(false);

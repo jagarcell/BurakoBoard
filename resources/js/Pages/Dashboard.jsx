@@ -1,5 +1,5 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
 import api from '@/api/client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import GameCard from '@/Components/GameCard';
@@ -16,6 +16,7 @@ import useVisibilityRefresh from '@/hooks/useVisibilityRefresh';
 import useEchoReconnect from '@/hooks/useEchoReconnect';
 
 export default function Dashboard() {
+    const viewerId = usePage().props.auth.user.id;
     const [preselectedGameId] = useState(() => {
         const params = new URLSearchParams(window.location.search);
         return params.get('game') ?? null;
@@ -235,6 +236,7 @@ export default function Dashboard() {
                     />
 
                     <RoundsCard
+                        viewerId={viewerId}
                         hasCutter={hasCutter}
                         hasTwoTeams={hasTwoTeams}
                         initialRounds={initialRounds}

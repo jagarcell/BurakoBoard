@@ -4,11 +4,12 @@ import userEvent from '@testing-library/user-event';
 import ViewerRoundPanel from '@/Components/ViewerRoundPanel';
 
 vi.mock('@/Components/BaseElementsInput', () => ({
-    default: ({ readOnly, showBaseElements, teamId }) => (
+    default: ({ readOnly, showBaseElements, teamId, receivedAlertKeys }) => (
         <div
             data-testid={`base-elements-input-${teamId}`}
             data-readonly={readOnly}
             data-show-base-elements={showBaseElements !== false ? 'true' : 'false'}
+            data-received-alert-keys={receivedAlertKeys?.join(',')}
         />
     ),
 }));
@@ -83,6 +84,16 @@ describe('ViewerRoundPanel', () => {
         const inputBeta = screen.getByTestId('base-elements-input-11');
         expect(inputAlpha).toHaveAttribute('data-readonly', 'true');
         expect(inputBeta).toHaveAttribute('data-readonly', 'true');
+    });
+
+    it('passes only confirmed alert keys for the matching team', () => {
+        render(<ViewerRoundPanel {...baseProps} alerts={[
+            { team_id: 10, input_key: '1', received: true },
+            { team_id: 10, input_key: '2', received: false },
+            { team_id: 11, input_key: '3', received: true },
+        ]} />);
+        expect(screen.getByTestId('base-elements-input-10')).toHaveAttribute('data-received-alert-keys', '1');
+        expect(screen.getByTestId('base-elements-input-11')).toHaveAttribute('data-received-alert-keys', '3');
     });
 
     it('renders the circle toggle button with correct aria-expanded=false when circle is not open', () => {
