@@ -18,7 +18,7 @@ class ScoringAlertRepository
     public function forGame(int $gameId): Collection
     {
         return ScoringAlert::query()->where('game_id', $gameId)
-            ->orderBy('id')->get(['id', 'game_id', 'team_id', 'round_number', 'input_key']);
+            ->orderBy('id')->get(['id', 'game_id', 'team_id', 'round_number', 'input_key', 'viewer_id', 'received_at']);
     }
 
     /**
@@ -55,6 +55,27 @@ class ScoringAlertRepository
     public function create(array $attributes): ScoringAlert
     {
         return ScoringAlert::query()->create($attributes);
+    }
+
+    /**
+     * Mark outstanding alerts as received by the host.
+     *
+     * @param int $gameId Game identifier.
+     * @param array<int, int> $ids Observed alert identifiers.
+     * @return array<int, int> Received alert identifiers still outstanding.
+     * Logic: lock matching rows and mark any not already received.
+     */
+    public function receiveIds(int $gameId, array $ids): array
+    {
+        $receivedIds = ScoringAlert::query()->where('game_id', $gameId)->whereIn('id', $ids)
+            ->lockForUpdate()->pluck('id')->all();
+
+        if ($receivedIds !== []) {
+            ScoringAlert::query()->where('game_id', $gameId)->whereIn('id', $receivedIds)
+                ->whereNull('received_at')->update(['received_at' => now()]);
+        }
+
+        return $receivedIds;
     }
 
     /**

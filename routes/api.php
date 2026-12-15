@@ -59,6 +59,7 @@ Route::prefix('v1')->group(function () {
         Route::delete('/games/{gameId}/round-draft', [RoundDraftController::class, 'destroy']);
         Route::get('/games/{gameId}/scoring-alerts', [ScoringAlertController::class, 'index']);
         Route::post('/games/{gameId}/scoring-alerts', [ScoringAlertController::class, 'store']);
+        Route::post('/games/{gameId}/scoring-alerts/receive', [ScoringAlertController::class, 'receive']);
         Route::post('/games/{gameId}/scoring-alerts/acknowledge', [ScoringAlertController::class, 'acknowledge']);
 
         Route::get('/invitations', [GameController::class, 'pendingInvitations']);

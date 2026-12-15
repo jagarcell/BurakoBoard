@@ -74,7 +74,7 @@ class ScoringAlertService
         }
 
         try {
-            $alert = DB::transaction(function () use ($gameId, $data) {
+            $alert = DB::transaction(function () use ($gameId, $userId, $data) {
                 $game = $this->games->lockGameOrFail($gameId);
                 if ($game->status !== GameStatus::InProgress || (int) $data['round_number'] !== (int) $game->current_round_number + 1) {
                     throw ValidationException::withMessages(['round_number' => 'This round is no longer active.']);
@@ -85,6 +85,7 @@ class ScoringAlertService
                     'team_id' => (int) $data['team_id'],
                     'round_number' => (int) $data['round_number'],
                     'input_key' => $data['input_key'],
+                    'viewer_id' => $userId,
                 ]);
             });
         } catch (QueryException $e) {
@@ -101,6 +102,44 @@ class ScoringAlertService
         }
 
         return ['alert' => $alert, 'broadcast_delivered' => $delivered];
+    }
+
+    /**
+     * Confirm that the host received outstanding alerts.
+     *
+     * @param int $gameId Game identifier.
+     * @param int $userId Host identifier.
+     * @param array<int, int> $ids Observed alert identifiers.
+     * @return array{received_ids: array<int, int>, broadcast_delivered: bool} Receipt outcome.
+     * Logic: persist receipt of outstanding alerts before broadcasting their identifiers.
+     */
+    public function receive(int $gameId, int $userId, array $ids): array
+    {
+        if (! $this->games->isGameCreator($gameId, $userId)) {
+            throw new AuthorizationException();
+        }
+
+        try {
+            $receivedIds = DB::transaction(fn () => $this->alerts->receiveIds($gameId, $ids));
+        } catch (QueryException $e) {
+            Log::error('Scoring alert receipt transaction failed', ['game_id' => $gameId, 'user_id' => $userId, 'sql' => $e->getSql(), 'bindings' => $e->getBindings(), 'error' => $e->getMessage()]);
+            throw $e;
+        } catch (Throwable $e) {
+            Log::error('Scoring alert receipt transaction failed', ['game_id' => $gameId, 'user_id' => $userId, 'error' => $e->getMessage()]);
+            throw $e;
+        }
+
+        $delivered = true;
+        if ($receivedIds !== []) {
+            try {
+                event(new ScoringAlertsChanged($gameId, null, [], $receivedIds));
+            } catch (Throwable $e) {
+                Log::warning('Scoring alert receipt broadcast failed', ['game_id' => $gameId, 'alert_ids' => $receivedIds, 'error' => $e->getMessage()]);
+                $delivered = false;
+            }
+        }
+
+        return ['received_ids' => $receivedIds, 'broadcast_delivered' => $delivered];
     }
 
     /**

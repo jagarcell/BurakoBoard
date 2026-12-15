@@ -17,10 +17,11 @@ class ScoringAlertsChanged implements ShouldBroadcastNow
      * @param int $gameId Game identifier.
      * @param \App\Models\ScoringAlert|null $alert Created alert, if any.
      * @param array<int, int> $removedIds Acknowledged identifiers.
+     * @param array<int, int> $receivedIds Identifiers received by the host.
      * @return void
      * Logic: carry incremental changes on the authenticated game channel.
      */
-    public function __construct(public int $gameId, public ?ScoringAlert $alert, public array $removedIds) {}
+    public function __construct(public int $gameId, public ?ScoringAlert $alert, public array $removedIds, public array $receivedIds = []) {}
 
     /**
      * Select the private game channel.
@@ -48,7 +49,7 @@ class ScoringAlertsChanged implements ShouldBroadcastNow
      * Serialize the incremental change.
      *
      * @return array<string, mixed>
-     * Logic: publish the alert or exact IDs removed by acknowledgment.
+     * Logic: publish the alert or exact IDs received or removed by acknowledgment.
      */
     public function broadcastWith(): array
     {
@@ -58,8 +59,11 @@ class ScoringAlertsChanged implements ShouldBroadcastNow
                 'team_id' => $this->alert->team_id,
                 'round_number' => $this->alert->round_number,
                 'input_key' => $this->alert->input_key,
+                'viewer_id' => $this->alert->viewer_id,
+                'received' => $this->alert->received_at !== null,
             ],
             'removed_ids' => $this->removedIds,
+            'received_ids' => $this->receivedIds,
         ];
     }
 }

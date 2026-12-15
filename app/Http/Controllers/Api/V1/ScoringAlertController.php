@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\AcknowledgeScoringAlertsRequest;
+use App\Http\Requests\Api\V1\ReceiveScoringAlertsRequest;
 use App\Http\Requests\Api\V1\StoreScoringAlertRequest;
 use App\Http\Resources\Api\V1\ScoringAlertResource;
 use App\Services\ScoringAlertService;
@@ -50,6 +51,19 @@ class ScoringAlertController extends Controller
             'alert' => new ScoringAlertResource($result['alert']),
             'broadcast_delivered' => $result['broadcast_delivered'],
         ], 201);
+    }
+
+    /**
+     * Confirm receipt of scoring alerts.
+     *
+     * @param \App\Http\Requests\Api\V1\ReceiveScoringAlertsRequest $request Validated request.
+     * @param int $gameId Game identifier.
+     * @return \Illuminate\Http\JsonResponse Receipt identifiers and broadcast status.
+     * Logic: delegate host authorization and return the persisted receipt outcome.
+     */
+    public function receive(ReceiveScoringAlertsRequest $request, int $gameId): JsonResponse
+    {
+        return response()->json($this->service->receive($gameId, (int) $request->user()->id, $request->validated()['ids']));
     }
 
     /**
