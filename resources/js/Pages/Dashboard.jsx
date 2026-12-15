@@ -1,7 +1,7 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head } from '@inertiajs/react';
 import api from '@/api/client';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import GameCard from '@/Components/GameCard';
 import GameOverviewButton from '@/Components/GameOverviewButton';
 import GameOverviewModal from '@/Components/GameOverviewModal';
@@ -29,6 +29,7 @@ export default function Dashboard() {
     const [gameSection, setGameSection] = useState(null);
     const [teamsSection, setTeamsSection] = useState(null);
     const [playerOrderSection, setPlayerOrderSection] = useState(null);
+    const playerOrderActionRef = useRef(null);
     const [roundsSection, setRoundsSection] = useState(null);
     const [historySection, setHistorySection] = useState(null);
     const [isOverviewOpen, setIsOverviewOpen] = useState(false);
@@ -227,6 +228,7 @@ export default function Dashboard() {
                     />
 
                     <PlayerOrderCard
+                        actionRef={playerOrderActionRef}
                         gameSummary={gameSummary}
                         onTeamsChange={handleTeamsChange}
                         sectionRef={setPlayerOrderSection}
@@ -257,7 +259,7 @@ export default function Dashboard() {
                     { name: 'home', label: 'Home', target: null },
                     { name: 'game', label: 'Game Hub', target: gameSection },
                     { name: 'teams', label: 'Teams', target: teamsSection },
-                    { name: 'playerOrder', label: 'Player Order', target: playerOrderSection },
+                    { name: 'playerOrder', label: 'Player Order', target: playerOrderSection, onNavigate: () => playerOrderActionRef.current?.expand() },
                     { name: 'scoring', label: 'Rounds & Scoring', target: roundsSection },
                     { name: 'history', label: 'Round History', target: historySection },
                 ]}

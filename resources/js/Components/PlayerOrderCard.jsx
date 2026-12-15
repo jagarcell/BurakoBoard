@@ -1,5 +1,6 @@
 import api from '@/api/client';
-import { useState } from 'react';
+import { useId, useImperativeHandle, useState } from 'react';
+import PlayerCircle from '@/Components/PlayerCircle';
 import SectionIcon from '@/Components/SectionIcon';
 
 /**
@@ -28,17 +29,27 @@ const ROLE_CHIP_COLORS = {
  *                                          the cutter is updated via the API.
  * @param {Function} [props.sectionRef]   - Ref callback attached to the outer section element,
  *                                          used by SectionNavigator to scroll here.
+ * @param {Object}   [props.actionRef]    - Ref exposing an action to expand the card and seating.
  * @return {JSX.Element|null} The card section, or null when not applicable.
  *
  * Logic: Derives all display values (active round, cutter candidates, current roles) from the
- * received props without managing external state. Renders a card section matching the visual
- * style of the other board cards. Returns null when the game is not in progress, when the two
- * teams have different player counts, or when there is no active round to display.
+ * received props and exposes an action to expand the card and seating panel. Renders a card
+ * section matching the other board cards. Returns null when the game is not in progress,
+ * when the two teams have different player counts, or when there is no active round to display.
  */
-export default function PlayerOrderCard({ selectedGame, teams = [], gameSummary = null, onTeamsChange, sectionRef = null }) {
+export default function PlayerOrderCard({ selectedGame, teams = [], gameSummary = null, onTeamsChange, sectionRef = null, actionRef = null }) {
     const [cutterError, setCutterError] = useState('');
     const [isPickingRandomCutter, setIsPickingRandomCutter] = useState(false);
     const [collapsed, setCollapsed] = useState(false);
+    const [seatingOpen, setSeatingOpen] = useState(true);
+    const seatingPanelId = useId();
+
+    useImperativeHandle(actionRef, () => ({
+        expand: () => {
+            setCollapsed(false);
+            setSeatingOpen(true);
+        },
+    }), []);
 
     const roundRoles = gameSummary?.round_roles ?? [];
     const lastCompletedRoundNumber = Number(
@@ -263,6 +274,41 @@ export default function PlayerOrderCard({ selectedGame, teams = [], gameSummary 
                 {isFirstRound && cutterError ? (
                     <p className="mt-2 text-sm text-red-600 dark:text-red-300">{cutterError}</p>
                 ) : null}
+            </div>)}
+
+            {!collapsed && (<div className="border-t border-slate-100 dark:border-slate-700">
+                <button
+                    aria-controls={seatingPanelId}
+                    aria-expanded={seatingOpen}
+                    className="flex w-full items-center justify-between px-6 py-4 text-left text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-700"
+                    onClick={() => setSeatingOpen((open) => !open)}
+                    type="button"
+                >
+                    <span>Table seating</span>
+                    <svg
+                        aria-hidden="true"
+                        className={`h-4 w-4 transition-transform ${seatingOpen ? 'rotate-180' : ''}`}
+                        fill="currentColor"
+                        viewBox="0 0 20 20"
+                    >
+                        <path
+                            clipRule="evenodd"
+                            d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+                            fillRule="evenodd"
+                        />
+                    </svg>
+                </button>
+                <div id={seatingPanelId} hidden={!seatingOpen}>
+                    {seatingOpen && (
+                        <div className="px-3">
+                            <PlayerCircle
+                                players={allSeatedPlayers}
+                                roundNumber={activeRoundNumber}
+                                roundRoles={currentRoundRoles}
+                            />
+                        </div>
+                    )}
+                </div>
             </div>)}
         </section>
     );

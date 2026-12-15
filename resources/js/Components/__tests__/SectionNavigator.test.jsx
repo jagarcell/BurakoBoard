@@ -1,5 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { useRef, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import PlayerOrderCard from '@/Components/PlayerOrderCard';
 import SectionNavigator from '@/Components/SectionNavigator';
 
 function makeSection(name, label, top) {
@@ -88,5 +90,51 @@ describe('SectionNavigator', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Teams' }));
 
         expect(scrollToSpy).toHaveBeenLastCalledWith({ top: 200, behavior: 'auto' });
+    });
+
+    it('opens the player order card and seating on navigation, including repeated navigation', () => {
+        function Board() {
+            const [target, setTarget] = useState(null);
+            const actionRef = useRef(null);
+            const teams = [
+                { id: 1, players: [{ id: 1, display_name: 'Alice', seat_number: 1 }] },
+                { id: 2, players: [{ id: 2, display_name: 'Bob', seat_number: 2 }] },
+            ];
+            return (
+                <>
+                    <PlayerOrderCard
+                        actionRef={actionRef}
+                        gameSummary={{ game: { current_round_number: 0 }, round_roles: [] }}
+                        sectionRef={setTarget}
+                        selectedGame={{ id: 1, status: 'in_progress', user_role: 'viewer' }}
+                        teams={teams}
+                    />
+                    <SectionNavigator sections={[{
+                        name: 'playerOrder',
+                        label: 'Player Order',
+                        target,
+                        onNavigate: () => actionRef.current?.expand(),
+                    }]} />
+                </>
+            );
+        }
+
+        render(<Board />);
+        fireEvent.click(screen.getByRole('button', { name: 'Show section navigator' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Table seating' }));
+        expect(screen.getByRole('button', { name: 'Table seating' })).toHaveAttribute('aria-expanded', 'false');
+
+        fireEvent.click(screen.getByRole('button', { name: 'Player Order' }));
+        expect(screen.getByRole('button', { name: 'Table seating' })).toHaveAttribute('aria-expanded', 'true');
+        expect(screen.getByText('Round 1 — Seating & Roles')).toBeInTheDocument();
+        expect(scrollToSpy).toHaveBeenCalled();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Table seating' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Collapse player order' }));
+        expect(screen.queryByRole('button', { name: 'Table seating' })).not.toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: 'Player Order' }));
+        expect(screen.getByRole('button', { name: 'Table seating' })).toHaveAttribute('aria-expanded', 'true');
+        expect(screen.getByText('Round 1 — Seating & Roles')).toBeInTheDocument();
+        expect(scrollToSpy).toHaveBeenCalledTimes(2);
     });
 });

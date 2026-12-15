@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import api from '@/api/client';
 import PlayerOrderCard from '@/Components/PlayerOrderCard';
@@ -385,6 +385,66 @@ describe('PlayerOrderCard', () => {
         );
 
         expect(screen.getByText('Add at least one player to assign the initial cutter.')).toBeInTheDocument();
+    });
+
+    it('toggles the current seating diagram and updates it with new round data', async () => {
+        const teams = [
+            makeTeam(10, 'Team Alpha', [{ id: 1, display_name: 'Carlos', seat_number: 1 }]),
+            makeTeam(11, 'Team Beta', [{ id: 2, display_name: 'Bruno', seat_number: 2 }]),
+        ];
+        const roles = [
+            { round_number: 1, cutter: { player_id: 1 } },
+            { round_number: 2, dealer: { player_id: 2 } },
+        ];
+        const { rerender } = render(
+            <PlayerOrderCard
+                gameSummary={makeGameSummary(teams, { round_roles: roles })}
+                selectedGame={selectedGameViewer}
+                teams={teams}
+            />,
+        );
+
+        const toggle = screen.getByRole('button', { name: 'Table seating' });
+        expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        const panel = document.getElementById(toggle.getAttribute('aria-controls'));
+        expect(within(panel).getByText('Round 1 — Seating & Roles')).toBeInTheDocument();
+        expect(within(panel).getByText('#1')).toBeInTheDocument();
+        expect(within(panel).getByText('Carlos')).toBeInTheDocument();
+        expect(within(panel).getByText('Cutter')).toBeInTheDocument();
+
+        const updatedTeams = [
+            makeTeam(10, 'Team Alpha', [{ id: 1, display_name: 'Carlos', seat_number: 2 }]),
+            makeTeam(11, 'Team Beta', [{ id: 2, display_name: 'Bruno', seat_number: 1 }]),
+        ];
+        rerender(
+            <PlayerOrderCard
+                gameSummary={makeGameSummary(updatedTeams, { game: { current_round_number: 1 }, round_roles: roles })}
+                selectedGame={selectedGameViewer}
+                teams={updatedTeams}
+            />,
+        );
+        expect(within(panel).getByText('Round 2 — Seating & Roles')).toBeInTheDocument();
+        expect(within(panel).getByText('Dealer')).toBeInTheDocument();
+        expect(within(panel).queryByText('Cutter')).not.toBeInTheDocument();
+        expect(within(panel).getByText('Bruno').previousSibling).toHaveTextContent('#1');
+
+        await userEvent.click(toggle);
+        expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        expect(screen.queryByText('Round 2 — Seating & Roles')).not.toBeInTheDocument();
+
+        await userEvent.click(toggle);
+        expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        expect(within(panel).getByText('Round 2 — Seating & Roles')).toBeInTheDocument();
+    });
+
+    it('shows the empty seating state when no players have seats', () => {
+        const teams = [
+            makeTeam(10, 'Team Alpha', [{ id: 1, display_name: 'Carlos' }]),
+            makeTeam(11, 'Team Beta', [{ id: 2, display_name: 'Bruno' }]),
+        ];
+        render(<PlayerOrderCard gameSummary={makeGameSummary(teams)} selectedGame={selectedGame} teams={teams} />);
+
+        expect(screen.getByText('No seated players')).toBeInTheDocument();
     });
 
     it('renders a collapse button in the header on mobile', () => {
