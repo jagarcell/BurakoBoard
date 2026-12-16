@@ -219,7 +219,7 @@ export default function PlayerOrderCard({ selectedGame, teams = [], gameSummary 
                 </div>
             </div>
 
-            {!collapsed && (<div className="px-6 py-5">
+            <div className="px-6 py-5">
                 {cutterCandidates.length > 0 ? (
                     <div className="space-y-3">
                         {isFirstRound && isCreator && !hasInitialCutter ? (
@@ -274,9 +274,9 @@ export default function PlayerOrderCard({ selectedGame, teams = [], gameSummary 
                 {isFirstRound && cutterError ? (
                     <p className="mt-2 text-sm text-red-600 dark:text-red-300">{cutterError}</p>
                 ) : null}
-            </div>)}
+            </div>
 
-            {!collapsed && (<div className="border-t border-slate-100 dark:border-slate-700">
+            <div className="border-t border-slate-100 dark:border-slate-700">
                 <button
                     aria-controls={seatingPanelId}
                     aria-expanded={seatingOpen}
@@ -309,7 +309,7 @@ export default function PlayerOrderCard({ selectedGame, teams = [], gameSummary 
                         </div>
                     )}
                 </div>
-            </div>)}
+            </div>
         </section>
     );
 }

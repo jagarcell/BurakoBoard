@@ -466,7 +466,7 @@ describe('PlayerOrderCard', () => {
         expect(collapseBtn).toHaveAttribute('aria-expanded', 'true');
     });
 
-    it('shows only the title and expand control when collapsed', async () => {
+    it('collapses only the header while keeping player badges and seating independent', async () => {
         const teams = [
             makeTeam(10, 'Team Alpha', [{ id: 1, user_id: null, display_name: 'Carlos', seat_number: 1 }]),
             makeTeam(11, 'Team Beta', [{ id: 2, user_id: null, display_name: 'Bruno', seat_number: 2 }]),
@@ -475,7 +475,7 @@ describe('PlayerOrderCard', () => {
         render(
             <PlayerOrderCard
                 gameSummary={makeGameSummary(teams)}
-                selectedGame={selectedGame}
+                selectedGame={selectedGameCreator}
                 teams={teams}
             />,
         );
@@ -487,8 +487,26 @@ describe('PlayerOrderCard', () => {
         expect(screen.getByText('Player Order')).toBeInTheDocument();
         expect(screen.queryByText('Round 1 cutter')).not.toBeInTheDocument();
         expect(screen.queryByText('Choose who cuts in round 1. Dealer and first draw are assigned to the next sequential seats.')).not.toBeInTheDocument();
-        expect(screen.queryByRole('button', { name: 'Seat 1 · Carlos' })).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Seat 1 · Carlos' })).toBeEnabled();
+        expect(screen.getByRole('button', { name: 'Seat 2 · Bruno' })).toBeEnabled();
+        expect(screen.getByRole('button', { name: 'Pick random cutter' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Table seating' })).toHaveAttribute('aria-expanded', 'true');
+        expect(screen.getByText('Round 1 — Seating & Roles')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Expand player order' })).toHaveAttribute('aria-expanded', 'false');
+
+        await userEvent.click(screen.getByRole('button', { name: 'Table seating' }));
+        expect(screen.queryByText('Round 1 — Seating & Roles')).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Seat 1 · Carlos' })).toBeEnabled();
+
+        await userEvent.click(screen.getByRole('button', { name: 'Expand player order' }));
+        expect(screen.getByText('Round 1 cutter')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Table seating' })).toHaveAttribute('aria-expanded', 'false');
+
+        await userEvent.click(screen.getByRole('button', { name: 'Collapse player order' }));
+        expect(screen.getByRole('button', { name: 'Table seating' })).toHaveAttribute('aria-expanded', 'false');
+        await userEvent.click(screen.getByRole('button', { name: 'Table seating' }));
+        expect(screen.getByText('Round 1 — Seating & Roles')).toBeInTheDocument();
+        expect(screen.queryByText('Round 1 cutter')).not.toBeInTheDocument();
     });
 
     it('hides the later-round heading and description when collapsed', async () => {
@@ -547,7 +565,7 @@ describe('PlayerOrderCard', () => {
         expect(api.put).not.toHaveBeenCalled();
     });
 
-    it('expands the body again when the collapse button is clicked a second time', async () => {
+    it('expands the header again when the collapse button is clicked a second time', async () => {
         const teams = [
             makeTeam(10, 'Team Alpha', [{ id: 1, user_id: null, display_name: 'Carlos', seat_number: 1 }]),
             makeTeam(11, 'Team Beta', [{ id: 2, user_id: null, display_name: 'Bruno', seat_number: 2 }]),
@@ -562,7 +580,7 @@ describe('PlayerOrderCard', () => {
         );
 
         await userEvent.click(screen.getByRole('button', { name: 'Collapse player order' }));
-        expect(screen.queryByRole('button', { name: 'Seat 1 · Carlos' })).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Seat 1 · Carlos' })).toBeInTheDocument();
 
         await userEvent.click(screen.getByRole('button', { name: 'Expand player order' }));
         expect(screen.getByRole('button', { name: 'Seat 1 · Carlos' })).toBeInTheDocument();

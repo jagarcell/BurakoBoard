@@ -131,7 +131,8 @@ describe('SectionNavigator', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'Table seating' }));
         fireEvent.click(screen.getByRole('button', { name: 'Collapse player order' }));
-        expect(screen.queryByRole('button', { name: 'Table seating' })).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Table seating' })).toHaveAttribute('aria-expanded', 'false');
+        expect(screen.getByRole('button', { name: 'Seat 1 · Alice' })).toBeInTheDocument();
         fireEvent.click(screen.getByRole('button', { name: 'Player Order' }));
         expect(screen.getByRole('button', { name: 'Table seating' })).toHaveAttribute('aria-expanded', 'true');
         expect(screen.getByText('Round 1 — Seating & Roles')).toBeInTheDocument();
