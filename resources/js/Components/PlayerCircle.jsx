@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useId, useLayoutEffect, useMemo, useRef } from 'react';
 
 /**
  * Visual labels for each round role.
@@ -76,6 +76,7 @@ export default function PlayerCircle({ players, roundRoles, roundNumber, isOpen 
     const SIZE = 280;
     const CENTER = SIZE / 2;
     const RADIUS = 98;
+    const arrowId = useId();
 
     const seatedPlayers = useMemo(
         () =>
@@ -139,28 +140,28 @@ export default function PlayerCircle({ players, roundRoles, roundNumber, isOpen 
     return (
         <div
             ref={wrapperRef}
-            className={`flex flex-col items-center gap-3 px-5 pb-5 pt-4 ${isOpen ? 'animate-genie-open' : 'animate-genie-close'}`}
+            className={`flex w-full min-w-0 flex-col items-center gap-3 px-5 pb-5 pt-4 ${isOpen ? 'animate-genie-open' : 'animate-genie-close'}`}
         >
-            <p className="text-xs font-semibold uppercase tracking-[0.3em] text-indigo-400">
+            <p className="text-center text-xs font-semibold uppercase tracking-[0.3em] text-indigo-400">
                 Round {roundNumber ?? '—'} — Seating &amp; Roles
             </p>
 
             <div
-                className="relative shrink-0"
-                style={{ width: SIZE, height: SIZE }}
+                className="relative aspect-square shrink-0"
+                style={{ width: `min(${SIZE}px, 100%)` }}
             >
                 {/* Dashed ring */}
                 <svg
                     aria-hidden="true"
                     className="absolute inset-0"
-                    height={SIZE}
+                    height="100%"
                     viewBox={`0 0 ${SIZE} ${SIZE}`}
-                    width={SIZE}
+                    width="100%"
                 >
                     <defs>
                         {/* Arrowhead marker pointing in the counter-clockwise direction */}
                         <marker
-                            id="ccw-arrow"
+                            id={arrowId}
                             markerHeight="6"
                             markerWidth="6"
                             orient="auto"
@@ -206,7 +207,7 @@ export default function PlayerCircle({ players, roundRoles, roundNumber, isOpen 
                     <path
                         d="M 185.0,114.0 A 52,52 0 0,0 95.0,114.0"
                         fill="none"
-                        markerEnd="url(#ccw-arrow)"
+                        markerEnd={`url(#${arrowId})`}
                         stroke="rgba(99,102,241,0.45)"
                         strokeLinecap="butt"
                         strokeWidth="1.5"
@@ -214,7 +215,7 @@ export default function PlayerCircle({ players, roundRoles, roundNumber, isOpen 
                     <path
                         d="M 95.0,166.0 A 52,52 0 0,0 185.0,166.0"
                         fill="none"
-                        markerEnd="url(#ccw-arrow)"
+                        markerEnd={`url(#${arrowId})`}
                         stroke="rgba(99,102,241,0.45)"
                         strokeLinecap="butt"
                         strokeWidth="1.5"
@@ -239,8 +240,8 @@ export default function PlayerCircle({ players, roundRoles, roundNumber, isOpen 
                         key={player.id}
                         className="absolute flex flex-col items-center gap-0.5"
                         style={{
-                            left: player.x,
-                            top: player.y,
+                            left: `${(player.x / SIZE) * 100}%`,
+                            top: `${(player.y / SIZE) * 100}%`,
                             transform: 'translate(-50%, -50%)',
                         }}
                     >
@@ -266,7 +267,7 @@ export default function PlayerCircle({ players, roundRoles, roundNumber, isOpen 
                 ))}
 
                 {seatedPlayers.length === 0 && (
-                    <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="absolute inset-x-0 bottom-0 flex justify-center">
                         <p className="text-xs text-slate-400">No seated players</p>
                     </div>
                 )}

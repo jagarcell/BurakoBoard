@@ -165,4 +165,20 @@ describe('PlayerCircle', () => {
         expect(style.getPropertyValue('--genie-dx')).toBe('0px');
         expect(style.getPropertyValue('--genie-dy')).toBe('0px');
     });
+
+    it('uses a distinct arrow marker for each simultaneously displayed circle', () => {
+        const { container } = render(
+            <>
+                <PlayerCircle players={players} roundNumber={1} roundRoles={roundRoles} />
+                <PlayerCircle players={players} roundNumber={2} roundRoles={roundRoles} />
+            </>,
+        );
+
+        const markers = container.querySelectorAll('marker');
+        expect(markers).toHaveLength(2);
+        expect(markers[0].id).not.toBe(markers[1].id);
+        const circles = container.querySelectorAll('svg');
+        expect(circles[0].querySelector('path[marker-end]')).toHaveAttribute('marker-end', `url(#${markers[0].id})`);
+        expect(circles[1].querySelector('path[marker-end]')).toHaveAttribute('marker-end', `url(#${markers[1].id})`);
+    });
 });
