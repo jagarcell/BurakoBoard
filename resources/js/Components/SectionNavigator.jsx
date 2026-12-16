@@ -10,10 +10,11 @@ import SectionIcon from '@/Components/SectionIcon';
  * when clicked.
  *
  * @param {Object} props
- * @param {Array<{name: string, label: string, target: (HTMLElement|null)}>} props.sections
+ * @param {Array<{name: string, label: string, target: (HTMLElement|null), onNavigate?: Function}>} props.sections
  *        - Ordered list of sections to show. `target` is the DOM node to scroll to, or
  *          `null` when the section is not currently available/rendered (its button is
  *          disabled in that case) — except for 'home', which is always enabled.
+ *          An optional onNavigate action runs when the section is selected.
  * @return {JSX.Element}
  *
  * Logic: Keeps an `open` flag toggled by the pull-arrow button. When a section button is
@@ -42,7 +43,8 @@ export default function SectionNavigator({ sections }) {
         });
     }, [navigation]);
 
-    const navigate = (target) => {
+    const navigate = ({ target, onNavigate }) => {
+        onNavigate?.();
         const previousSpacerHeight = spacerRef.current?.offsetHeight ?? 0;
         const pageHeight = document.documentElement.scrollHeight - previousSpacerHeight;
         const targetTop = target ? target.getBoundingClientRect().top + window.scrollY : 0;
@@ -82,7 +84,7 @@ export default function SectionNavigator({ sections }) {
                                     aria-label={section.label}
                                     className="flex h-11 w-11 items-center justify-center text-slate-700 transition-colors hover:bg-slate-300/60 disabled:cursor-not-allowed disabled:opacity-40 dark:text-slate-200 dark:hover:bg-slate-600/60"
                                     disabled={section.name !== 'home' && !section.target}
-                                    onClick={() => navigate(section.target)}
+                                    onClick={() => navigate(section)}
                                     title={section.label}
                                     type="button"
                                 >
