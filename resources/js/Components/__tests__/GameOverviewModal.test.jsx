@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import GameOverviewModal from '@/Components/GameOverviewModal';
 
 describe('GameOverviewModal', () => {
@@ -27,6 +27,65 @@ describe('GameOverviewModal', () => {
         render(<GameOverviewModal {...baseProps} isOpen={false} />);
 
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    it('spins the deck for ten seconds on open and restarts the timer when scores change', () => {
+        vi.useFakeTimers();
+        const { rerender, unmount } = render(<GameOverviewModal {...baseProps} />);
+        const getOrbit = () => document.querySelector('[aria-hidden="true"] .animate-card-orbit');
+
+        try {
+            expect(getOrbit()).toBeInTheDocument();
+            act(() => vi.advanceTimersByTime(9_999));
+            expect(getOrbit()).toBeInTheDocument();
+
+            rerender(<GameOverviewModal {...baseProps} teams={[teams[0], { ...teams[1], current_score: 130 }]} />);
+            expect(getOrbit()).toBeInTheDocument();
+            act(() => vi.advanceTimersByTime(9_999));
+            expect(getOrbit()).toBeInTheDocument();
+            act(() => vi.advanceTimersByTime(1));
+            expect(getOrbit()).not.toBeInTheDocument();
+
+            rerender(<GameOverviewModal {...baseProps} isOpen={false} />);
+            rerender(<GameOverviewModal {...baseProps} />);
+            expect(getOrbit()).toBeInTheDocument();
+        } finally {
+            unmount();
+            vi.useRealTimers();
+        }
+    });
+
+    it('restarts the spin timer when an in-progress round score changes', () => {
+        vi.useFakeTimers();
+        const inProgressRound = {
+            round_number: 4,
+            scores: [{ team_id: 1, points: 10 }, { team_id: 2, points: 0 }],
+        };
+        const { rerender, unmount } = render(
+            <GameOverviewModal {...baseProps} inProgressRound={inProgressRound} />,
+        );
+        const getOrbit = () => document.querySelector('[aria-hidden="true"] .animate-card-orbit');
+
+        try {
+            act(() => vi.advanceTimersByTime(9_000));
+            rerender(
+                <GameOverviewModal
+                    {...baseProps}
+                    inProgressRound={{
+                        ...inProgressRound,
+                        scores: [{ team_id: 1, points: 20 }, { team_id: 2, points: 0 }],
+                    }}
+                />,
+            );
+
+            act(() => vi.advanceTimersByTime(9_999));
+            expect(getOrbit()).toBeInTheDocument();
+            act(() => vi.advanceTimersByTime(1));
+            expect(getOrbit()).not.toBeInTheDocument();
+        } finally {
+            unmount();
+            vi.useRealTimers();
+        }
     });
 
     it('renders both teams scores when open', () => {

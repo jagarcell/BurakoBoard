@@ -2,7 +2,7 @@ import CardSpinner from '@/Components/CardSpinner';
 import Modal from '@/Components/Modal';
 import ScoreDifference from '@/Components/ScoreDifference';
 import SecondaryButton from '@/Components/SecondaryButton';
-import { Fragment } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 
 /**
  * Derives the Tailwind background/text classes for a team's score pill, reusing the same
@@ -52,6 +52,11 @@ function scoreChipCls(score, otherScore) {
  * a full-screen `Modal` so it always fits the viewport regardless of device size.
  */
 export default function GameOverviewModal({ isOpen, onClose, teams = [], selectedGame = null, rounds = [], totalRounds = 0, inProgressRound = null, wakeLockWarning = '' }) {
+    const [isDeckSpinning, setIsDeckSpinning] = useState(false);
+    const scoreSnapshot = [
+        teams.map(({ id, current_score }) => `${id}:${current_score}`).join('|'),
+        inProgressRound?.scores?.map(({ team_id, points }) => `${team_id}:${points}`).join('|') ?? '',
+    ].join('::');
     const hasTwoTeams = teams.length === 2;
     const winnerTeamId =
         selectedGame?.status === 'finished' && hasTwoTeams
@@ -69,6 +74,18 @@ export default function GameOverviewModal({ isOpen, onClose, teams = [], selecte
     const lastRound = rounds.length > 0 ? rounds[rounds.length - 1] : null;
     const targetPoints = selectedGame?.target_points ?? null;
 
+    useEffect(() => {
+        if (!isOpen) {
+            setIsDeckSpinning(false);
+            return;
+        }
+
+        setIsDeckSpinning(true);
+        const timeoutId = window.setTimeout(() => setIsDeckSpinning(false), 10_000);
+
+        return () => window.clearTimeout(timeoutId);
+    }, [isOpen, scoreSnapshot]);
+
     return (
         <Modal maxWidth="full" onClose={onClose} show={isOpen}>
             <div className="flex h-full flex-col">
@@ -79,7 +96,7 @@ export default function GameOverviewModal({ isOpen, onClose, teams = [], selecte
                             aria-hidden="true"
                             className="[&_svg]:h-10 [&_svg]:w-10 motion-reduce:[&_.animate-card-orbit]:animate-none"
                         >
-                            <CardSpinner message="" />
+                            <CardSpinner animate={isDeckSpinning} message="" />
                         </div>
                         <SecondaryButton onClick={onClose} type="button">
                             Close
