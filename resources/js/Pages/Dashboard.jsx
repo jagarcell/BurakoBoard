@@ -14,6 +14,7 @@ import useConfetti from '@/hooks/useConfetti';
 import useWinnerSound from '@/hooks/useWinnerSound';
 import useVisibilityRefresh from '@/hooks/useVisibilityRefresh';
 import useEchoReconnect from '@/hooks/useEchoReconnect';
+import useScreenWakeLock from '@/hooks/useScreenWakeLock';
 
 export default function Dashboard() {
     const viewerId = usePage().props.auth.user.id;
@@ -35,6 +36,10 @@ export default function Dashboard() {
     const [historySection, setHistorySection] = useState(null);
     const [isOverviewOpen, setIsOverviewOpen] = useState(false);
     const [inProgressRound, setInProgressRound] = useState(null);
+    const wakeLockUnavailable = useScreenWakeLock(Boolean(selectedGame));
+    const wakeLockWarning = wakeLockUnavailable
+        ? 'Unable to keep this screen awake. Check your browser or TV sleep and screensaver settings.'
+        : '';
 
     const { unlock: unlockBadgeSound, play: playBadgeSound } = useWinnerSound();
     const { fire: fireConfetti, burst: burstConfetti } = useConfetti();
@@ -217,6 +222,12 @@ export default function Dashboard() {
                         selectedGameStatus={selectedGame ? { id: selectedGame.id, status: selectedGame.status } : null}
                     />
 
+                    {wakeLockWarning && (
+                        <p role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200">
+                            {wakeLockWarning}
+                        </p>
+                    )}
+
                     <TeamsCard
                         gameSummary={gameSummary}
                         initialTeams={initialTeams}
@@ -279,6 +290,7 @@ export default function Dashboard() {
                 selectedGame={gameSummary?.game ? { ...selectedGame, ...gameSummary.game } : selectedGame}
                 teams={initialTeams}
                 totalRounds={initialTotalRounds}
+                wakeLockWarning={wakeLockWarning}
             />
         </AuthenticatedLayout>
     );

@@ -145,6 +145,14 @@ describe('GameOverviewModal', () => {
         expect(onClose).toHaveBeenCalledTimes(1);
     });
 
+    it('shows a wake-lock warning in the overview when provided', () => {
+        const { rerender } = render(<GameOverviewModal {...baseProps} wakeLockWarning="Screen awake unavailable." />);
+
+        expect(screen.getByRole('status')).toHaveTextContent('Screen awake unavailable.');
+        rerender(<GameOverviewModal {...baseProps} wakeLockWarning="" />);
+        expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    });
+
     it('renders gracefully with no teams or rounds yet', () => {
         render(<GameOverviewModal isOpen onClose={vi.fn()} rounds={[]} selectedGame={null} teams={[]} totalRounds={0} />);
 
