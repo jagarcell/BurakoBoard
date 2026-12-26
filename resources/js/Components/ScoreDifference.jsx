@@ -24,7 +24,12 @@ export default function ScoreDifference({ firstTeam, secondTeam, responsive = fa
     }, []);
 
     const arrow = leader && triangleWidth && (
-        <div className={`flex justify-center ${responsive ? 'sm:items-center' : ''}`} aria-hidden="true">
+        <div
+            aria-hidden="true"
+            className={`flex justify-center ${firstLeads ? '-mb-px' : '-mt-px'} ${
+                responsive ? (firstLeads ? 'sm:items-center sm:mb-0 sm:-mr-px' : 'sm:items-center sm:mt-0 sm:-ml-px') : ''
+            }`}
+        >
             {responsive ? (
                 <div
                     className={`h-6 w-[var(--triangle-width)] bg-indigo-50 dark:bg-indigo-900 sm:h-[var(--triangle-width)] sm:w-6 ${

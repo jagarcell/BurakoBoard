@@ -29,6 +29,25 @@ describe('GameOverviewModal', () => {
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
 
+    it('shows and updates the selected game name between the overview title and close controls', () => {
+        const { rerender } = render(
+            <GameOverviewModal {...baseProps} selectedGame={{ ...baseProps.selectedGame, name: 'Friday Table' }} />,
+        );
+        const name = screen.getByText('Friday Table');
+
+        expect(name).toHaveAttribute('title', 'Friday Table');
+        expect(name.parentElement.previousElementSibling).toHaveTextContent('Game Overview');
+        expect(within(name.parentElement.nextElementSibling).getByRole('button', { name: 'Close' })).toBeInTheDocument();
+
+        rerender(<GameOverviewModal {...baseProps} selectedGame={{ ...baseProps.selectedGame, name: 'Sunday Table' }} />);
+        expect(screen.getByText('Sunday Table')).toBeInTheDocument();
+        expect(screen.queryByText('Friday Table')).not.toBeInTheDocument();
+
+        rerender(<GameOverviewModal {...baseProps} selectedGame={null} />);
+        expect(screen.queryByText('Sunday Table')).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument();
+    });
+
     it('spins the deck for ten seconds on open and restarts the timer when scores change', () => {
         vi.useFakeTimers();
         const { rerender, unmount } = render(<GameOverviewModal {...baseProps} />);
