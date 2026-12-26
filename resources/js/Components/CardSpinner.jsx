@@ -9,6 +9,7 @@
  *                                          Pass an empty string or null to hide it.
  * @param {string} [className='']         - Additional CSS classes applied to the
  *                                          outermost wrapper element.
+ * @param {boolean} [animate=true]        - Whether the cards orbit the SVG centre.
  * @return {JSX.Element}
  *
  * Logic: Five mini playing-card shapes (A♠ K♥ J♣ Q♦ 10♠) are placed around a
@@ -21,7 +22,7 @@
  *        component is wrapped in a <div role="status"> so screen readers
  *        announce it as a live status region.
  */
-export default function CardSpinner({ message = 'Recording…', className = '' }) {
+export default function CardSpinner({ message = 'Recording…', className = '', animate = true }) {
     /**
      * Ordered list of cards to render around the orbit circle.
      * @type {{ value: string, suit: string, color: string }[]}
@@ -106,7 +107,7 @@ export default function CardSpinner({ message = 'Recording…', className = '' }
                   * Orbiting card group — rotated by animate-card-orbit around
                   * the SVG viewport centre (100, 100).
                   */}
-                <g className="animate-card-orbit">
+                <g className={animate ? 'animate-card-orbit' : undefined}>
                     {cards.map(({ value, suit, color }, index) => (
                         <g
                             filter="url(#cs-shadow)"

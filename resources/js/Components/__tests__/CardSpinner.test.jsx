@@ -85,6 +85,12 @@ describe('CardSpinner', () => {
         expect(orbitGroup).toHaveClass('animate-card-orbit');
     });
 
+    it('can render without animating the orbiting cards', () => {
+        const { container } = render(<CardSpinner animate={false} />);
+
+        expect(container.querySelector('svg > g')).not.toHaveClass('animate-card-orbit');
+    });
+
     it('uses a drop-shadow filter definition', () => {
         const { container } = render(<CardSpinner />);
         expect(container.querySelector('#cs-shadow')).toBeInTheDocument();

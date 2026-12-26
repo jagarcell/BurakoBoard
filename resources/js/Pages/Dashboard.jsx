@@ -15,6 +15,7 @@ import useWinnerSound from '@/hooks/useWinnerSound';
 import useVisibilityRefresh from '@/hooks/useVisibilityRefresh';
 import useEchoReconnect from '@/hooks/useEchoReconnect';
 import useScreenWakeLock from '@/hooks/useScreenWakeLock';
+import { isMobileDevice } from '@/utils/device';
 
 export default function Dashboard() {
     const viewerId = usePage().props.auth.user.id;
@@ -37,7 +38,7 @@ export default function Dashboard() {
     const [isOverviewOpen, setIsOverviewOpen] = useState(false);
     const [inProgressRound, setInProgressRound] = useState(null);
     const wakeLockUnavailable = useScreenWakeLock(Boolean(selectedGame));
-    const wakeLockWarning = wakeLockUnavailable
+    const wakeLockWarning = wakeLockUnavailable && !isMobileDevice()
         ? 'Unable to keep this screen awake. Check your browser or TV sleep and screensaver settings.'
         : '';
 
