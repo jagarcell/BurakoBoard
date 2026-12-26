@@ -1,5 +1,8 @@
+import CardSpinner from '@/Components/CardSpinner';
 import Modal from '@/Components/Modal';
+import ScoreDifference from '@/Components/ScoreDifference';
 import SecondaryButton from '@/Components/SecondaryButton';
+import { Fragment } from 'react';
 
 /**
  * Derives the Tailwind background/text classes for a team's score pill, reusing the same
@@ -37,6 +40,7 @@ function scoreChipCls(score, otherScore) {
  * @param {{round_number:number, scores:Array<{team_id:number, points:number}>}|null} [props.inProgressRound]
  *        - The round currently being scored (not yet submitted), as reported live by RoundsCard, or
  *          null when there is none to show.
+ * @param {string} [props.wakeLockWarning]        - Warning when the screen cannot be kept awake.
  * @return {JSX.Element}
  *
  * Logic: Computes the active round number the same way TeamsCard/RoundsCard do (last completed
@@ -47,7 +51,7 @@ function scoreChipCls(score, otherScore) {
  * per-team points from the tail of `rounds`. All content lives in a single scrollable body inside
  * a full-screen `Modal` so it always fits the viewport regardless of device size.
  */
-export default function GameOverviewModal({ isOpen, onClose, teams = [], selectedGame = null, rounds = [], totalRounds = 0, inProgressRound = null }) {
+export default function GameOverviewModal({ isOpen, onClose, teams = [], selectedGame = null, rounds = [], totalRounds = 0, inProgressRound = null, wakeLockWarning = '' }) {
     const hasTwoTeams = teams.length === 2;
     const winnerTeamId =
         selectedGame?.status === 'finished' && hasTwoTeams
@@ -70,10 +74,24 @@ export default function GameOverviewModal({ isOpen, onClose, teams = [], selecte
             <div className="flex h-full flex-col">
                 <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-slate-700">
                     <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Game Overview</h3>
-                    <SecondaryButton onClick={onClose} type="button">
-                        Close
-                    </SecondaryButton>
+                    <div className="flex items-center gap-2">
+                        <div
+                            aria-hidden="true"
+                            className="[&_svg]:h-10 [&_svg]:w-10 motion-reduce:[&_.animate-card-orbit]:animate-none"
+                        >
+                            <CardSpinner message="" />
+                        </div>
+                        <SecondaryButton onClick={onClose} type="button">
+                            Close
+                        </SecondaryButton>
+                    </div>
                 </div>
+
+                {wakeLockWarning && (
+                    <p role="status" className="border-b border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200">
+                        {wakeLockWarning}
+                    </p>
+                )}
 
                 <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-6">
                     <div className="mx-auto flex max-w-3xl flex-col gap-8">
@@ -85,7 +103,7 @@ export default function GameOverviewModal({ isOpen, onClose, teams = [], selecte
                             {teams.length === 0 ? (
                                 <p className="text-sm text-slate-500 dark:text-slate-400">No teams yet.</p>
                             ) : (
-                                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                <div className={`grid grid-cols-1 gap-4 ${hasTwoTeams ? 'sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]' : 'sm:grid-cols-2'}`}>
                                     {teams.map((team, index) => {
                                         const otherTeam = teams[1 - index] ?? null;
                                         const remaining = targetPoints != null
@@ -93,29 +111,33 @@ export default function GameOverviewModal({ isOpen, onClose, teams = [], selecte
                                             : null;
 
                                         return (
-                                            <div
-                                                className="flex flex-col items-center gap-2 rounded-xl border border-slate-200 p-4 text-center dark:border-slate-700"
-                                                key={team.id}
-                                            >
-                                                <span className="text-sm font-medium text-slate-700 dark:text-slate-200">
-                                                    {team.name}
-                                                    {winnerTeamId === team.id && (
-                                                        <span className="ml-2 inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-900 dark:text-amber-300">
-                                                            Winner
+                                            <Fragment key={team.id}>
+                                                <div
+                                                    className="flex flex-col items-center gap-2 rounded-xl border border-slate-200 p-4 text-center dark:border-slate-700"
+                                                >
+                                                    <span className="text-sm font-medium text-slate-700 dark:text-slate-200">
+                                                        {team.name}
+                                                        {winnerTeamId === team.id && (
+                                                            <span className="ml-2 inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-900 dark:text-amber-300">
+                                                                Winner
+                                                            </span>
+                                                        )}
+                                                    </span>
+                                                    <span
+                                                        className={`inline-flex min-w-[3.5rem] items-center justify-center rounded-full px-4 py-1 text-2xl font-bold tabular-nums ${scoreChipCls(team.current_score, otherTeam?.current_score ?? null)}`}
+                                                    >
+                                                        {team.current_score}
+                                                    </span>
+                                                    {remaining !== null && selectedGame?.status === 'in_progress' && (
+                                                        <span className="text-xs text-slate-500 dark:text-slate-400">
+                                                            {remaining} to target
                                                         </span>
                                                     )}
-                                                </span>
-                                                <span
-                                                    className={`inline-flex min-w-[3.5rem] items-center justify-center rounded-full px-4 py-1 text-2xl font-bold tabular-nums ${scoreChipCls(team.current_score, otherTeam?.current_score ?? null)}`}
-                                                >
-                                                    {team.current_score}
-                                                </span>
-                                                {remaining !== null && selectedGame?.status === 'in_progress' && (
-                                                    <span className="text-xs text-slate-500 dark:text-slate-400">
-                                                        {remaining} to target
-                                                    </span>
+                                                </div>
+                                                {hasTwoTeams && index === 0 && (
+                                                    <ScoreDifference firstTeam={teams[0]} secondTeam={teams[1]} responsive />
                                                 )}
-                                            </div>
+                                            </Fragment>
                                         );
                                     })}
                                 </div>
