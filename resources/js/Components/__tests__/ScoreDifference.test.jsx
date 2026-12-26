@@ -13,6 +13,7 @@ describe('ScoreDifference', () => {
         expect(difference).toHaveTextContent('230');
         expect(within(difference).getByText('Red Team leads')).toBeInTheDocument();
         expect(difference.firstChild).toHaveAttribute('aria-hidden', 'true');
+        expect(difference.firstChild).toHaveClass('-mb-px', 'sm:mb-0', 'sm:-mr-px');
         expect(difference.firstChild.firstChild).toHaveClass(
             '[clip-path:polygon(50%_0%,0%_100%,100%_100%)]',
             'sm:[clip-path:polygon(0%_50%,100%_0%,100%_100%)]',
@@ -22,6 +23,7 @@ describe('ScoreDifference', () => {
         expect(difference).toHaveTextContent('150');
         expect(within(difference).getByText('Blue Team leads')).toBeInTheDocument();
         expect(difference.lastChild).toHaveAttribute('aria-hidden', 'true');
+        expect(difference.lastChild).toHaveClass('-mt-px', 'sm:mt-0', 'sm:-ml-px');
         expect(difference.lastChild.firstChild).toHaveClass(
             '[clip-path:polygon(0%_0%,100%_0%,50%_100%)]',
             'sm:[clip-path:polygon(0%_0%,100%_50%,0%_100%)]',
@@ -42,5 +44,14 @@ describe('ScoreDifference', () => {
 
         expect(screen.getByRole('generic', { name: 'Score difference' })).toHaveTextContent('170');
         expect(screen.getByText('Blue Team leads')).toBeInTheDocument();
+    });
+
+    it('overlaps the arrow vertically in the non-responsive Teams layout', () => {
+        const { rerender } = render(<ScoreDifference firstTeam={firstTeam} secondTeam={secondTeam} />);
+        const difference = screen.getByRole('generic', { name: 'Score difference' });
+
+        expect(difference.firstChild).toHaveClass('-mb-px');
+        rerender(<ScoreDifference firstTeam={firstTeam} secondTeam={{ ...secondTeam, current_score: 500 }} />);
+        expect(difference.lastChild).toHaveClass('-mt-px');
     });
 });
