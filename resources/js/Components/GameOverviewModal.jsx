@@ -32,8 +32,8 @@ function scoreChipCls(score, otherScore) {
  * @param {boolean} props.isOpen                 - Whether the modal is visible.
  * @param {() => void} props.onClose             - Called when the user closes the modal.
  * @param {Array<{id:number, name:string, current_score:number}>} [props.teams] - The game's teams.
- * @param {{status?:string, target_points?:number|null, current_round_number?:number}|null} [props.selectedGame]
- *        - The currently selected game, used for status, target points, and round progress.
+ * @param {{name?:string, status?:string, target_points?:number|null, current_round_number?:number}|null} [props.selectedGame]
+ *        - The currently selected game, used for its name, status, target points, and round progress.
  * @param {Array<{round_number:number, scores:Array<{team_id:number, points:number}>}>} [props.rounds]
  *        - Loaded rounds, oldest first; the last entry is the most recently recorded round.
  * @param {number} [props.totalRounds]           - Total number of rounds recorded for the game.
@@ -89,9 +89,16 @@ export default function GameOverviewModal({ isOpen, onClose, teams = [], selecte
     return (
         <Modal maxWidth="full" onClose={onClose} show={isOpen}>
             <div className="flex h-full flex-col">
-                <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-slate-700">
-                    <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Game Overview</h3>
-                    <div className="flex items-center gap-2">
+                <div className="flex shrink-0 items-center gap-2 border-b border-slate-200 px-4 py-3 dark:border-slate-700">
+                    <h3 className="shrink-0 text-sm font-semibold text-slate-900 dark:text-slate-100 sm:text-lg">Game Overview</h3>
+                    <div className="min-w-0 flex-1 text-center">
+                        {selectedGame?.name && (
+                            <p className="truncate text-sm font-semibold text-slate-700 dark:text-slate-200 sm:text-lg" title={selectedGame.name}>
+                                {selectedGame.name}
+                            </p>
+                        )}
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2">
                         <div
                             aria-hidden="true"
                             className="[&_svg]:h-10 [&_svg]:w-10 motion-reduce:[&_.animate-card-orbit]:animate-none"
