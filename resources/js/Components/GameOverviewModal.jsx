@@ -1,6 +1,8 @@
 import CardSpinner from '@/Components/CardSpinner';
 import Modal from '@/Components/Modal';
+import ScoreDifference from '@/Components/ScoreDifference';
 import SecondaryButton from '@/Components/SecondaryButton';
+import { Fragment } from 'react';
 
 /**
  * Derives the Tailwind background/text classes for a team's score pill, reusing the same
@@ -101,7 +103,7 @@ export default function GameOverviewModal({ isOpen, onClose, teams = [], selecte
                             {teams.length === 0 ? (
                                 <p className="text-sm text-slate-500 dark:text-slate-400">No teams yet.</p>
                             ) : (
-                                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                <div className={`grid grid-cols-1 gap-4 ${hasTwoTeams ? 'sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]' : 'sm:grid-cols-2'}`}>
                                     {teams.map((team, index) => {
                                         const otherTeam = teams[1 - index] ?? null;
                                         const remaining = targetPoints != null
@@ -109,29 +111,33 @@ export default function GameOverviewModal({ isOpen, onClose, teams = [], selecte
                                             : null;
 
                                         return (
-                                            <div
-                                                className="flex flex-col items-center gap-2 rounded-xl border border-slate-200 p-4 text-center dark:border-slate-700"
-                                                key={team.id}
-                                            >
-                                                <span className="text-sm font-medium text-slate-700 dark:text-slate-200">
-                                                    {team.name}
-                                                    {winnerTeamId === team.id && (
-                                                        <span className="ml-2 inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-900 dark:text-amber-300">
-                                                            Winner
+                                            <Fragment key={team.id}>
+                                                <div
+                                                    className="flex flex-col items-center gap-2 rounded-xl border border-slate-200 p-4 text-center dark:border-slate-700"
+                                                >
+                                                    <span className="text-sm font-medium text-slate-700 dark:text-slate-200">
+                                                        {team.name}
+                                                        {winnerTeamId === team.id && (
+                                                            <span className="ml-2 inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-900 dark:text-amber-300">
+                                                                Winner
+                                                            </span>
+                                                        )}
+                                                    </span>
+                                                    <span
+                                                        className={`inline-flex min-w-[3.5rem] items-center justify-center rounded-full px-4 py-1 text-2xl font-bold tabular-nums ${scoreChipCls(team.current_score, otherTeam?.current_score ?? null)}`}
+                                                    >
+                                                        {team.current_score}
+                                                    </span>
+                                                    {remaining !== null && selectedGame?.status === 'in_progress' && (
+                                                        <span className="text-xs text-slate-500 dark:text-slate-400">
+                                                            {remaining} to target
                                                         </span>
                                                     )}
-                                                </span>
-                                                <span
-                                                    className={`inline-flex min-w-[3.5rem] items-center justify-center rounded-full px-4 py-1 text-2xl font-bold tabular-nums ${scoreChipCls(team.current_score, otherTeam?.current_score ?? null)}`}
-                                                >
-                                                    {team.current_score}
-                                                </span>
-                                                {remaining !== null && selectedGame?.status === 'in_progress' && (
-                                                    <span className="text-xs text-slate-500 dark:text-slate-400">
-                                                        {remaining} to target
-                                                    </span>
+                                                </div>
+                                                {hasTwoTeams && index === 0 && (
+                                                    <ScoreDifference firstTeam={teams[0]} secondTeam={teams[1]} responsive />
                                                 )}
-                                            </div>
+                                            </Fragment>
                                         );
                                     })}
                                 </div>

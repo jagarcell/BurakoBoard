@@ -1,7 +1,8 @@
 import api from '@/api/client';
-import { Fragment, startTransition, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, startTransition, useCallback, useEffect, useState } from 'react';
 import AddEditTeamModal from '@/Components/AddEditTeamModal';
 import RandomTeamsModal from '@/Components/RandomTeamsModal';
+import ScoreDifference from '@/Components/ScoreDifference';
 import SectionIcon from '@/Components/SectionIcon';
 import TeamActionButton from '@/Components/TeamActionButton';
 import TeamScoreBadge from '@/Components/TeamScoreBadge';
@@ -23,8 +24,6 @@ export default function TeamsCard({ selectedGame, initialTeams = [], gameSummary
     const [randomTeamsError, setRandomTeamsError] = useState('');
     const [randomDuplicateIndexes, setRandomDuplicateIndexes] = useState([]);
     const [isCreatingRandomTeams, setIsCreatingRandomTeams] = useState(false);
-    const diffLabelRef = useRef(null);
-    const [arrowHalfWidth, setArrowHalfWidth] = useState(null);
 
     // Sync teams whenever the parent's initialTeams reference changes (data loaded or game changed)
     useEffect(() => {
@@ -80,16 +79,6 @@ export default function TeamsCard({ selectedGame, initialTeams = [], gameSummary
             }),
         );
     }, [scoreUpdate]);
-
-    // Measure the "Difference" label width when both teams become available so the
-    // arrowhead clip-path can be sized exactly to the label text + 1rem each side.
-    useLayoutEffect(() => {
-        if (diffLabelRef.current) {
-            const w = diffLabelRef.current.getBoundingClientRect().width;
-            setArrowHalfWidth(Math.round(w / 2) + 16);
-        }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- diffLabelRef is a stable ref; no reactive deps beyond the teams.length === 2 boolean trigger
-    }, [teams.length === 2]);
 
     const resetModal = () => {
         setEditingTeam(null);
@@ -282,8 +271,6 @@ export default function TeamsCard({ selectedGame, initialTeams = [], gameSummary
         return null;
     };
 
-    const triangleWidth = arrowHalfWidth !== null ? `${arrowHalfWidth * 2}px` : null;
-
     return (
         <>
             <section className="overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-[0_20px_60px_-45px_rgba(15,23,42,0.45)]" ref={sectionRef}>
@@ -351,16 +338,6 @@ export default function TeamsCard({ selectedGame, initialTeams = [], gameSummary
                     ) : (
                         teamSlots.map((slot) => {
                             const team = teams[slot];
-                            const scoreDiff = teams.length === 2
-                                ? Math.abs(teams[0].current_score - teams[1].current_score)
-                                : null;
-
-                            const arrowDir = teams.length === 2
-                                ? (teams[0].current_score > teams[1].current_score ? 'up'
-                                    : teams[1].current_score > teams[0].current_score ? 'down'
-                                    : 'none')
-                                : null;
-
                             return (
                                 <Fragment key={slot}>
                                 <div className="px-6 py-5">
@@ -484,48 +461,8 @@ className="flex flex-shrink-0 items-center gap-1.5 rounded-full bg-yellow-400 px
                                         </>
                                     )}
                                 </div>
-                                {slot === 0 && scoreDiff !== null && (
-                                    <div aria-label="Score difference">
-                                        {arrowDir === 'up' && triangleWidth !== null && (
-                                            <div className="flex justify-center">
-                                                <div
-                                                    className="bg-indigo-50 dark:bg-indigo-900"
-                                                    style={{
-                                                        width: triangleWidth,
-                                                        height: '1.5rem',
-                                                        clipPath: 'polygon(50% 0%, 0% 100%, 100% 100%)',
-                                                    }}
-                                                />
-                                            </div>
-                                        )}
-                                        <div className={`px-6 py-3 text-center ${arrowDir !== 'none' ? 'bg-indigo-50 dark:bg-indigo-900' : 'bg-slate-50 dark:bg-slate-800'}`}>
-                                            <p
-                                                ref={diffLabelRef}
-                                                className={`w-fit mx-auto text-xs font-semibold uppercase tracking-[0.25em] ${
-                                                    arrowDir !== 'none' ? 'text-indigo-400' : 'text-slate-400'
-                                                }`}
-                                            >
-                                                Difference
-                                            </p>
-                                            <p className={`text-lg font-bold ${
-                                                arrowDir !== 'none' ? 'text-indigo-700 dark:text-indigo-300' : 'text-slate-700 dark:text-slate-200'
-                                            }`}>
-                                                {scoreDiff}
-                                            </p>
-                                        </div>
-                                        {arrowDir === 'down' && triangleWidth !== null && (
-                                            <div className="flex justify-center">
-                                                <div
-                                                    className="bg-indigo-50 dark:bg-indigo-900"
-                                                    style={{
-                                                        width: triangleWidth,
-                                                        height: '1.5rem',
-                                                        clipPath: 'polygon(0% 0%, 100% 0%, 50% 100%)',
-                                                    }}
-                                                />
-                                            </div>
-                                        )}
-                                    </div>
+                                {slot === 0 && teams.length === 2 && (
+                                    <ScoreDifference firstTeam={teams[0]} secondTeam={teams[1]} />
                                 )}
                                 </Fragment>
                             );

@@ -38,6 +38,29 @@ describe('GameOverviewModal', () => {
         expect(screen.getByText('120')).toBeInTheDocument();
     });
 
+    it('places the responsive score difference between the team cards and updates it with scores', () => {
+        const { rerender } = render(<GameOverviewModal {...baseProps} />);
+        const scoreSection = screen.getByRole('region', { name: 'Team scores' });
+        const difference = within(scoreSection).getByRole('generic', { name: 'Score difference' });
+
+        expect(difference).toHaveTextContent('230');
+        expect(difference.previousElementSibling).toHaveTextContent('Red Team');
+        expect(difference.nextElementSibling).toHaveTextContent('Blue Team');
+        expect(difference.parentElement).toHaveClass('grid-cols-1', 'sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]');
+
+        rerender(<GameOverviewModal {...baseProps} teams={[teams[0], { ...teams[1], current_score: 500 }]} />);
+        expect(difference).toHaveTextContent('150');
+        expect(within(difference).getByText('Blue Team leads')).toBeInTheDocument();
+    });
+
+    it('does not show a score difference without exactly two teams', () => {
+        const { rerender } = render(<GameOverviewModal {...baseProps} teams={[teams[0]]} />);
+        expect(screen.queryByRole('generic', { name: 'Score difference' })).not.toBeInTheDocument();
+
+        rerender(<GameOverviewModal {...baseProps} teams={[]} />);
+        expect(screen.queryByRole('generic', { name: 'Score difference' })).not.toBeInTheDocument();
+    });
+
     it('shows remaining points to target while in progress', () => {
         render(<GameOverviewModal {...baseProps} />);
 
