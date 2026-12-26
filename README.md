@@ -45,6 +45,8 @@ Viewers can double-click or double-tap an active-round scoring input to request 
 ### Voice Aliases
 Each user can register custom voice aliases — a display alias paired with a keyword — to enable voice-command-driven score entry directly from the game board.
 
+Address scoring commands to **Team 1** or **Team 2**, matching the numbered slots in the Teams section. For example, say "add two dirty canastra to team one" or "set burako for team 2". Team names are not used as voice-command targets; "save round" records the round.
+
 ### Caching
 
 BurakoBoard caches two hot read paths to avoid redundant database queries on every page mount.

@@ -38,8 +38,8 @@ describe('parseVoiceCommand', () => {
     });
 
     describe('element commands — exact match', () => {
-        it('parses "add dirty canastra to the cracks"', () => {
-            const result = parseVoiceCommand('add dirty canastra to the cracks', elements, teams);
+        it('parses "add dirty canastra to team 1"', () => {
+            const result = parseVoiceCommand('add dirty canastra to team 1', elements, teams);
             expect(result).toEqual({
                 type: 'element',
                 action: 'add',
@@ -49,8 +49,8 @@ describe('parseVoiceCommand', () => {
             });
         });
 
-        it('parses "remove clean canastra from the wolves"', () => {
-            const result = parseVoiceCommand('remove clean canastra from the wolves', elements, teams);
+        it('parses "remove clean canastra from team 2"', () => {
+            const result = parseVoiceCommand('remove clean canastra from team 2', elements, teams);
             expect(result).toEqual({
                 type: 'element',
                 action: 'remove',
@@ -60,8 +60,8 @@ describe('parseVoiceCommand', () => {
             });
         });
 
-        it('parses "add two dirty canastra to the wolves"', () => {
-            const result = parseVoiceCommand('add two dirty canastra to the wolves', elements, teams);
+        it('parses "add two dirty canastra to team 2"', () => {
+            const result = parseVoiceCommand('add two dirty canastra to team 2', elements, teams);
             expect(result).toEqual({
                 type: 'element',
                 action: 'add',
@@ -71,8 +71,8 @@ describe('parseVoiceCommand', () => {
             });
         });
 
-        it('parses "add 3 clean canastra to the cracks"', () => {
-            const result = parseVoiceCommand('add 3 clean canastra to the cracks', elements, teams);
+        it('parses "add 3 clean canastra to team 1"', () => {
+            const result = parseVoiceCommand('add 3 clean canastra to team 1', elements, teams);
             expect(result).toEqual({
                 type: 'element',
                 action: 'add',
@@ -82,8 +82,8 @@ describe('parseVoiceCommand', () => {
             });
         });
 
-        it('parses "zero dirty canastra for the cracks"', () => {
-            const result = parseVoiceCommand('zero dirty canastra for the cracks', elements, teams);
+        it('parses "zero dirty canastra for team 1"', () => {
+            const result = parseVoiceCommand('zero dirty canastra for team 1', elements, teams);
             expect(result).toEqual({
                 type: 'element',
                 action: 'zero',
@@ -93,8 +93,8 @@ describe('parseVoiceCommand', () => {
             });
         });
 
-        it('parses "set burako for the cracks"', () => {
-            const result = parseVoiceCommand('set burako for the cracks', elements, teams);
+        it('parses "set burako for team 1"', () => {
+            const result = parseVoiceCommand('set burako for team 1', elements, teams);
             expect(result).toEqual({
                 type: 'element',
                 action: 'set',
@@ -105,17 +105,17 @@ describe('parseVoiceCommand', () => {
         });
 
         it('maps "clear" to zero action', () => {
-            const result = parseVoiceCommand('clear dirty canastra for the wolves', elements, teams);
+            const result = parseVoiceCommand('clear dirty canastra for team 2', elements, teams);
             expect(result.action).toBe('zero');
         });
 
         it('maps "minus" to remove action', () => {
-            const result = parseVoiceCommand('minus clean canastra from the cracks', elements, teams);
+            const result = parseVoiceCommand('minus clean canastra from team 1', elements, teams);
             expect(result.action).toBe('remove');
         });
 
         it('maps "subtract" to remove action', () => {
-            const result = parseVoiceCommand('subtract clean canastra from the cracks', elements, teams);
+            const result = parseVoiceCommand('subtract clean canastra from team 1', elements, teams);
             expect(result.action).toBe('remove');
         });
     });
@@ -126,7 +126,7 @@ describe('parseVoiceCommand', () => {
             ['six', 6], ['seven', 7], ['eight', 8], ['nine', 9], ['ten', 10],
         ])('maps "%s" to %d', (word, expected) => {
             const result = parseVoiceCommand(
-                `add ${word} dirty canastra to the cracks`,
+                `add ${word} dirty canastra to team 1`,
                 elements,
                 teams,
             );
@@ -137,27 +137,59 @@ describe('parseVoiceCommand', () => {
 
     describe('fuzzy matching', () => {
         it('matches "dirty canasta" to Dirty Canastra (1 char off)', () => {
-            const result = parseVoiceCommand('add dirty canasta to the cracks', elements, teams);
+            const result = parseVoiceCommand('add dirty canasta to team 1', elements, teams);
             expect(result.type).toBe('element');
             expect(result.elementId).toBe(3);
         });
 
-        it('matches "the crack" to The Cracks (1 char off)', () => {
-            const result = parseVoiceCommand('add dirty canastra to the crack', elements, teams);
-            expect(result.type).toBe('element');
-            expect(result.teamId).toBe(10);
-        });
-
         it('matches "burako" with case insensitivity', () => {
-            const result = parseVoiceCommand('add BURAKO for THE CRACKS', elements, teams);
+            const result = parseVoiceCommand('add BURAKO for TEAM 1', elements, teams);
             expect(result.type).toBe('element');
             expect(result.elementId).toBe(1);
         });
 
         it('matches "clean cut" exactly', () => {
-            const result = parseVoiceCommand('add clean cut to the wolves', elements, teams);
+            const result = parseVoiceCommand('add clean cut to team 2', elements, teams);
             expect(result.type).toBe('element');
             expect(result.elementId).toBe(4);
+        });
+    });
+
+    describe('numbered team targets', () => {
+        it.each([
+            ['team 1', 10],
+            ['team one', 10],
+            ['team 2', 11],
+            ['team two', 11],
+        ])('maps "%s" to the corresponding displayed team', (target, teamId) => {
+            const result = parseVoiceCommand(`add burako to ${target}`, elements, teams);
+            expect(result).toMatchObject({ type: 'element', teamId });
+        });
+
+        it('uses the supplied order rather than IDs or names', () => {
+            const result = parseVoiceCommand('add burako to team one', elements, [...teams].reverse());
+            expect(result).toMatchObject({ type: 'element', teamId: 11 });
+        });
+
+        it.each(['team', 'team 0', 'team 3', 'team three', 'team 12', 'team 1 extra', 'the cracks', '1'])(
+            'rejects invalid target "%s"',
+            (target) => {
+                const result = parseVoiceCommand(`add burako to ${target}`, elements, teams);
+                expect(result.type).toBe('unknown');
+                expect(result.reason).toContain('Team 1');
+            },
+        );
+
+        it('rejects a team slot that is not available', () => {
+            const result = parseVoiceCommand('add burako to team 2', elements, [teams[0]]);
+            expect(result.type).toBe('unknown');
+            expect(result.reason).toContain('unavailable');
+        });
+
+        it('rejects a missing target', () => {
+            const result = parseVoiceCommand('add burako to', elements, teams);
+            expect(result.type).toBe('unknown');
+            expect(result.reason).toContain('Team 1');
         });
     });
 
@@ -169,7 +201,7 @@ describe('parseVoiceCommand', () => {
         });
 
         it('returns unknown when element is not recognised', () => {
-            const result = parseVoiceCommand('add foobarxyz to the cracks', elements, teams);
+            const result = parseVoiceCommand('add foobarxyz to team 1', elements, teams);
             expect(result.type).toBe('unknown');
             expect(result.reason).toContain('not recognised');
         });
@@ -188,18 +220,18 @@ describe('parseVoiceCommand', () => {
 
     describe('voice aliases — applyAliases()', () => {
         it('returns the transcript unchanged when no aliases are provided', () => {
-            expect(applyAliases('add morocco to the cracks', [])).toBe('add morocco to the cracks');
+            expect(applyAliases('add morocco to team 1', [])).toBe('add morocco to team 1');
         });
 
         it('replaces a single alias word', () => {
             const aliases = [{ alias: 'morocco', keyword: 'burako' }];
-            expect(applyAliases('add morocco to the cracks', aliases)).toBe('add burako to the cracks');
+            expect(applyAliases('add morocco to team 1', aliases)).toBe('add burako to team 1');
         });
 
         it('replacement is case-insensitive', () => {
             const aliases = [{ alias: 'morocco', keyword: 'burako' }];
-            expect(applyAliases('add Morocco to the cracks', aliases)).toBe('add burako to the cracks');
-            expect(applyAliases('add MOROCCO to the cracks', aliases)).toBe('add burako to the cracks');
+            expect(applyAliases('add Morocco to team 1', aliases)).toBe('add burako to team 1');
+            expect(applyAliases('add MOROCCO to team 1', aliases)).toBe('add burako to team 1');
         });
 
         it('does not replace partial word matches', () => {
@@ -234,7 +266,7 @@ describe('parseVoiceCommand', () => {
                 // 'morroco' (alias, double-r single-c) vs 'Morocco' (recognition returns standard single-r double-c)
                 // Levenshtein distance = 2, threshold = max(2, floor(7*0.35)) = 2 — should match
                 const aliases = [{ alias: 'morroco', keyword: 'burako' }];
-                expect(applyAliases('add Morocco to the wolves', aliases)).toBe('add burako to the wolves');
+                expect(applyAliases('add Morocco to team 2', aliases)).toBe('add burako to team 2');
             });
 
             it('does not apply fuzzy matching to aliases shorter than 5 characters', () => {
@@ -246,14 +278,14 @@ describe('parseVoiceCommand', () => {
             it('does not replace words whose distance exceeds the threshold', () => {
                 // 'morroco' vs 'burako': distance ≈ 5 — well above threshold of 2
                 const aliases = [{ alias: 'morroco', keyword: 'replaced' }];
-                expect(applyAliases('add burako to the wolves', aliases)).toBe('add burako to the wolves');
+                expect(applyAliases('add burako to team 2', aliases)).toBe('add burako to team 2');
             });
 
             it('exact match takes priority over fuzzy match', () => {
                 // 'morocco' exactly matches 'Morocco' via case-insensitive exact path;
                 // the fuzzy pass is never reached
                 const aliases = [{ alias: 'morocco', keyword: 'burako' }];
-                expect(applyAliases('add Morocco to the wolves', aliases)).toBe('add burako to the wolves');
+                expect(applyAliases('add Morocco to team 2', aliases)).toBe('add burako to team 2');
             });
         });
     });
@@ -262,7 +294,7 @@ describe('parseVoiceCommand', () => {
         const aliases = [{ alias: 'morocco', keyword: 'burako' }];
 
         it('resolves a misheard element name via an alias', () => {
-            const result = parseVoiceCommand('add morocco to the cracks', elements, teams, aliases);
+            const result = parseVoiceCommand('add morocco to team 1', elements, teams, aliases);
             expect(result).toEqual({
                 type: 'element',
                 action: 'add',
@@ -280,12 +312,12 @@ describe('parseVoiceCommand', () => {
 
         it('falls back to unknown when alias keyword is also unrecognised', () => {
             const badAlias = [{ alias: 'morocco', keyword: 'totallymadeup' }];
-            const result = parseVoiceCommand('add morocco to the cracks', elements, teams, badAlias);
+            const result = parseVoiceCommand('add morocco to team 1', elements, teams, badAlias);
             expect(result.type).toBe('unknown');
         });
 
         it('works correctly with an empty aliases array', () => {
-            const result = parseVoiceCommand('add burako to the cracks', elements, teams, []);
+            const result = parseVoiceCommand('add burako to team 1', elements, teams, []);
             expect(result).toEqual({
                 type: 'element',
                 action: 'add',

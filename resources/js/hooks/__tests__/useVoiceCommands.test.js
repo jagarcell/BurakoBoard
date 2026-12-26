@@ -151,7 +151,7 @@ describe('useVoiceCommands', () => {
 
         act(() => {
             MockRecognition.instances[0].onresult({
-                results: [[{ transcript: 'add dirty canastra to the cracks' }]],
+                results: [[{ transcript: 'add dirty canastra to team 1' }]],
             });
         });
 
@@ -160,6 +160,50 @@ describe('useVoiceCommands', () => {
         );
         expect(onFeedback).toHaveBeenCalledWith(
             expect.objectContaining({ ok: true }),
+        );
+    });
+
+    it('uses the current displayed team order for a spoken team number', () => {
+        const onCommand = vi.fn();
+        const onFeedback = vi.fn();
+        const secondTeam = { id: 25, name: 'Another Team' };
+        const { result, rerender } = renderHook(
+            ({ currentTeams }) => useVoiceCommands({ elements, teams: currentTeams, onCommand, onFeedback }),
+            { initialProps: { currentTeams: teams } },
+        );
+
+        act(() => result.current.toggle());
+        rerender({ currentTeams: [secondTeam, teams[0]] });
+
+        act(() => {
+            MockRecognition.instances[0].onresult({
+                results: [[{ transcript: 'add burako to team two' }]],
+            });
+        });
+
+        expect(onCommand).toHaveBeenCalledWith(
+            expect.objectContaining({ type: 'element', elementId: 1, teamId: 10 }),
+        );
+        expect(onFeedback).toHaveBeenCalledWith(expect.objectContaining({ ok: true }));
+    });
+
+    it('reports an unavailable team without dispatching a command', () => {
+        const onCommand = vi.fn();
+        const onFeedback = vi.fn();
+        const { result } = renderHook(() =>
+            useVoiceCommands({ elements, teams, onCommand, onFeedback }),
+        );
+
+        act(() => result.current.toggle());
+        act(() => {
+            MockRecognition.instances[0].onresult({
+                results: [[{ transcript: 'add burako to team 2' }]],
+            });
+        });
+
+        expect(onCommand).not.toHaveBeenCalled();
+        expect(onFeedback).toHaveBeenCalledWith(
+            expect.objectContaining({ ok: false, message: expect.stringContaining('unavailable') }),
         );
     });
 
@@ -213,15 +257,15 @@ describe('useVoiceCommands', () => {
         act(() => {
             MockRecognition.instances[0].onresult({
                 results: [[
-                    { transcript: 'add burako to the cracks' },
-                    { transcript: 'add morocco to the cracks' },
+                    { transcript: 'add burako to team 1' },
+                    { transcript: 'add morocco to team 1' },
                 ]],
             });
         });
 
         const feedback = onFeedback.mock.calls[0][0];
         expect(feedback.misheardCandidates).toEqual(
-            expect.arrayContaining(['add', 'burako', 'cracks', 'morocco', 'the', 'to']),
+            expect.arrayContaining(['add', 'burako', '1', 'morocco', 'team', 'to']),
         );
         // Each word appears only once even though some words are shared across alternatives.
         const uniqueCheck = new Set(feedback.misheardCandidates);
@@ -585,7 +629,7 @@ describe('useVoiceCommands', () => {
 
             act(() => {
                 MockRecognition.instances[0].onresult({
-                    results: [[{ transcript: 'add morocco to the cracks' }]],
+                    results: [[{ transcript: 'add morocco to team 1' }]],
                 });
             });
 
@@ -609,7 +653,7 @@ describe('useVoiceCommands', () => {
 
             act(() => {
                 MockRecognition.instances[0].onresult({
-                    results: [[{ transcript: 'add burako to the cracks' }]],
+                    results: [[{ transcript: 'add burako to team 1' }]],
                 });
             });
 
@@ -660,7 +704,7 @@ describe('useVoiceCommands', () => {
 
             act(() => {
                 MockRecognition.instances[0].onresult({
-                    results: [[{ transcript: 'add Morocco to the cracks' }]],
+                    results: [[{ transcript: 'add Morocco to team 1' }]],
                 });
             });
 

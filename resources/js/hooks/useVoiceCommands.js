@@ -12,7 +12,7 @@ import { parseVoiceCommand, applyAliases } from '@/utils/voiceCommandParser';
  * @param {Object}   options
  * @param {Array}    options.elements   - BaseElement catalogue (from /api/v1/base-elements).
  *   Each object must have `{ id, label, input_type }`.
- * @param {Array}    options.teams      - Teams in the current game.
+ * @param {Array}    options.teams      - Teams in displayed slot order.
  *   Each object must have `{ id, name }`.
  * @param {Function} options.onCommand  - Called with the parsed command object when a
  *   final transcript resolves to a known command.
@@ -32,7 +32,7 @@ import { parseVoiceCommand, applyAliases } from '@/utils/voiceCommandParser';
  *   - `toggle()` starts recognition when idle and aborts it when active.
  *   - `onresult` fires after the browser finalises speech; alias substitution is
  *     applied first (case-insensitive), then `parseVoiceCommand` maps the result
- *     to a structured command using fuzzy element/team matching. The alias-substituted
+ *     to a structured command using fuzzy element matching and numbered team slots. The alias-substituted
  *     transcript is surfaced in `onFeedback` for all outcomes (success and failure)
  *     so the user always sees what the system acted on, not the raw misheard word.
  *   - `onerror` surfaces 'not-allowed' (permission denied) and 'no-speech' to the UI.

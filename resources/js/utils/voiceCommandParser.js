@@ -99,7 +99,7 @@ const SAVE_PHRASES = ['save round', 'record round', 'save', 'submit round', 'sub
  * and may return subtly different spellings on successive sessions (e.g.
  * "Morocco" one run, "Morroco" the next).  The fallback replaces any
  * whitespace-delimited word whose Levenshtein distance from the alias is
- * within the same threshold used for element/team fuzzy matching:
+ * within the same threshold used for element fuzzy matching:
  * max(2, floor(alias.length × 0.35)).  Short aliases (< 5 chars) are excluded
  * from fuzzy matching to prevent false positives on common short words.
  */
@@ -138,7 +138,7 @@ export function applyAliases(transcript, aliases) {
  *   Group 1 — action word (add / set / remove / minus / subtract / zero / clear / reset)
  *   Group 2 — optional quantity (word number or digit string)
  *   Group 3 — element raw token (everything before the preposition)
- *   Group 4 — team raw token (everything after the preposition)
+ *   Group 4 — team target (everything after the preposition)
  */
 const COMMAND_RE =
     /^(add|set|remove|minus|subtract|zero|clear|reset)\s+(?:(one|two|three|four|five|six|seven|eight|nine|ten|\d+)\s+)?(.+?)\s+(?:to|for|from)\s+(.+)$/i;
@@ -161,7 +161,7 @@ const ACTION_MAP = {
  * @param {string} transcript - Raw transcript string returned by SpeechRecognition.
  * @param {Array<{ id: number, label: string, input_type: string }>} elements -
  *   BaseElement catalogue from the API.
- * @param {Array<{ id: number, name: string }>} teams - Teams in the current game.
+ * @param {Array<{ id: number, name: string }>} teams - Teams in displayed slot order.
  * @param {Array<{ alias: string, keyword: string }>} [aliases=[]] - The authenticated
  *   user's voice aliases; applied as a pre-processing substitution step before parsing.
  * @return {{ type: 'element', action: string, elementId: number, teamId: number, quantity: number }
@@ -174,7 +174,8 @@ const ACTION_MAP = {
  *   3. Check against SAVE_PHRASES for a quick save-round match.
  *   4. Apply COMMAND_RE to extract action, optional quantity, element token, and team token.
  *   5. Fuzzy-match the element token against element labels; reject if no match.
- *   6. Fuzzy-match the team token against team names; reject if no match.
+ *   6. Resolve "team 1"/"team one" or "team 2"/"team two" by displayed slot;
+ *      reject invalid targets and unavailable teams.
  *   7. Return a typed command object the caller can dispatch against component state.
  */
 export function parseVoiceCommand(transcript, elements, teams, aliases = []) {
@@ -186,7 +187,7 @@ export function parseVoiceCommand(transcript, elements, teams, aliases = []) {
 
     const match = raw.match(COMMAND_RE);
     if (!match) {
-        return { type: 'unknown', reason: 'Command not understood. Try "Add Dirty Canastra to [Team]".' };
+        return { type: 'unknown', reason: 'Command not understood. Try "Add Dirty Canastra to Team 1".' };
     }
 
     const [, actionRaw, quantityRaw, elementRaw, teamRaw] = match;
@@ -202,10 +203,11 @@ export function parseVoiceCommand(transcript, elements, teams, aliases = []) {
         return { type: 'unknown', reason: `Element "${elementRaw}" not recognised.` };
     }
 
-    const teamCandidates = teams.map((t) => ({ id: t.id, label: t.name }));
-    const matchedTeam = fuzzyMatch(teamRaw, teamCandidates);
+    const teamMatch = teamRaw.match(/^team\s+(1|2|one|two)$/);
+    const teamNumber = teamMatch && (WORD_NUMBERS[teamMatch[1]] ?? Number(teamMatch[1]));
+    const matchedTeam = teamMatch && teams[teamNumber - 1];
     if (!matchedTeam) {
-        return { type: 'unknown', reason: `Team "${teamRaw}" not recognised.` };
+        return { type: 'unknown', reason: `Team "${teamRaw}" not recognised or unavailable. Use Team 1 or Team 2.` };
     }
 
     return {
