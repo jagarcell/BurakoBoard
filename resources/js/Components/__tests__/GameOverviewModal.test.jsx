@@ -134,7 +134,13 @@ describe('GameOverviewModal', () => {
         const onClose = vi.fn();
         render(<GameOverviewModal {...baseProps} onClose={onClose} />);
 
-        fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+        const closeButton = screen.getByRole('button', { name: 'Close' });
+        const decoration = closeButton.previousElementSibling;
+        expect(decoration).toHaveAttribute('aria-hidden', 'true');
+        expect(decoration.querySelector('.animate-card-orbit')).toBeInTheDocument();
+        expect(screen.queryByRole('status')).not.toBeInTheDocument();
+
+        fireEvent.click(closeButton);
 
         expect(onClose).toHaveBeenCalledTimes(1);
     });

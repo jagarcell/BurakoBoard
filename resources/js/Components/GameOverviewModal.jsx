@@ -1,3 +1,4 @@
+import CardSpinner from '@/Components/CardSpinner';
 import Modal from '@/Components/Modal';
 import SecondaryButton from '@/Components/SecondaryButton';
 
@@ -70,9 +71,17 @@ export default function GameOverviewModal({ isOpen, onClose, teams = [], selecte
             <div className="flex h-full flex-col">
                 <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-slate-700">
                     <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Game Overview</h3>
-                    <SecondaryButton onClick={onClose} type="button">
-                        Close
-                    </SecondaryButton>
+                    <div className="flex items-center gap-2">
+                        <div
+                            aria-hidden="true"
+                            className="[&_svg]:h-10 [&_svg]:w-10 motion-reduce:[&_.animate-card-orbit]:animate-none"
+                        >
+                            <CardSpinner message="" />
+                        </div>
+                        <SecondaryButton onClick={onClose} type="button">
+                            Close
+                        </SecondaryButton>
+                    </div>
                 </div>
 
                 <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-6">
