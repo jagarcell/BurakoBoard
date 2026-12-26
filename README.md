@@ -15,6 +15,11 @@ BurakoBoard digitises the full lifecycle of a Buraco card-game session: from cre
 ### Appearance
 Use the theme toggle at the top right to switch between light and dark mode. The choice is saved on the current browser and device.
 
+### Screen Wake Lock
+While a game is selected, the app requests a screen wake lock to help keep the display on. This can increase battery use; it is released when the game is deselected or the page is hidden. When returning to the page, the app requests it again.
+
+Wake Lock requires a supported browser and a secure context (HTTPS or localhost). If the browser denies the request or does not support it, a warning appears on the dashboard and in Game Overview. After resolving the issue, switch away from the page and back, or reselect the game, to retry. TV firmware, power-saving settings, or a screensaver may override the request; check the TV settings and test on the target device.
+
 ### Game Lifecycle
 1. **Create a game** — An authenticated user names the game and sets a target-points threshold. The creator is automatically enrolled as the game owner.
 2. **Invite players** — The owner searches for registered users and sends email invitations; recipients accept or ignore invitations from their notification bell.

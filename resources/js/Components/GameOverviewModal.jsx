@@ -38,6 +38,7 @@ function scoreChipCls(score, otherScore) {
  * @param {{round_number:number, scores:Array<{team_id:number, points:number}>}|null} [props.inProgressRound]
  *        - The round currently being scored (not yet submitted), as reported live by RoundsCard, or
  *          null when there is none to show.
+ * @param {string} [props.wakeLockWarning]        - Warning when the screen cannot be kept awake.
  * @return {JSX.Element}
  *
  * Logic: Computes the active round number the same way TeamsCard/RoundsCard do (last completed
@@ -48,7 +49,7 @@ function scoreChipCls(score, otherScore) {
  * per-team points from the tail of `rounds`. All content lives in a single scrollable body inside
  * a full-screen `Modal` so it always fits the viewport regardless of device size.
  */
-export default function GameOverviewModal({ isOpen, onClose, teams = [], selectedGame = null, rounds = [], totalRounds = 0, inProgressRound = null }) {
+export default function GameOverviewModal({ isOpen, onClose, teams = [], selectedGame = null, rounds = [], totalRounds = 0, inProgressRound = null, wakeLockWarning = '' }) {
     const hasTwoTeams = teams.length === 2;
     const winnerTeamId =
         selectedGame?.status === 'finished' && hasTwoTeams
@@ -83,6 +84,12 @@ export default function GameOverviewModal({ isOpen, onClose, teams = [], selecte
                         </SecondaryButton>
                     </div>
                 </div>
+
+                {wakeLockWarning && (
+                    <p role="status" className="border-b border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200">
+                        {wakeLockWarning}
+                    </p>
+                )}
 
                 <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-6">
                     <div className="mx-auto flex max-w-3xl flex-col gap-8">
