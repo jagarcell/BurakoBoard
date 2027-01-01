@@ -4,8 +4,24 @@ import GameOverviewModal from '@/Components/GameOverviewModal';
 
 describe('GameOverviewModal', () => {
     const teams = [
-        { id: 1, name: 'Red Team', current_score: 350 },
-        { id: 2, name: 'Blue Team', current_score: 120 },
+        {
+            id: 1,
+            name: 'Red Team',
+            current_score: 350,
+            players: [
+                { id: 1, display_name: 'Alice', seat_number: 1 },
+                { id: 3, display_name: 'Charlie', seat_number: 3 },
+            ],
+        },
+        {
+            id: 2,
+            name: 'Blue Team',
+            current_score: 120,
+            players: [
+                { id: 2, display_name: 'Bob', seat_number: 2 },
+                { id: 4, display_name: 'Dana', seat_number: 4 },
+            ],
+        },
     ];
 
     const baseProps = {
@@ -16,7 +32,14 @@ describe('GameOverviewModal', () => {
         rounds: [
             { round_number: 3, scores: [{ team_id: 1, points: 80 }, { team_id: 2, points: 20 }] },
         ],
-        totalRounds: 3,
+        roundRoles: [
+            {
+                round_number: 4,
+                cutter: { player_id: 1, display_name: 'Alice' },
+                dealer: { player_id: 2, display_name: 'Bob' },
+                first_draw: { player_id: 3, display_name: 'Charlie' },
+            },
+        ],
     };
 
     beforeEach(() => {
@@ -192,13 +215,46 @@ describe('GameOverviewModal', () => {
         expect(screen.getByText('Winner')).toBeInTheDocument();
     });
 
-    it('shows current round, rounds played, and target points', () => {
+    it('does not show round summary statistic cards', () => {
         render(<GameOverviewModal {...baseProps} />);
 
-        expect(screen.getByText('Current Round')).toBeInTheDocument();
-        expect(screen.getByText('4')).toBeInTheDocument(); // active round = current_round_number + 1 while in progress
-        expect(screen.getByText('Rounds Played')).toBeInTheDocument();
-        expect(screen.getByText('500')).toBeInTheDocument();
+        expect(screen.queryByText('Current Round')).not.toBeInTheDocument();
+        expect(screen.queryByText('Rounds Played')).not.toBeInTheDocument();
+        expect(screen.queryByText('Target Points')).not.toBeInTheDocument();
+        expect(screen.queryByText('Game Status')).not.toBeInTheDocument();
+    });
+
+    it('shows the active round order inline by player duty', () => {
+        render(<GameOverviewModal {...baseProps} />);
+
+        const roundOrder = screen.getByRole('group', { name: 'Round order' });
+        const players = within(roundOrder).getAllByRole('listitem');
+
+        expect(roundOrder).toHaveTextContent('Round 4 order');
+        expect(players.map((player) => player.textContent)).toEqual([
+            'Alice · Cutter',
+            'Bob · Dealer',
+            'Charlie · First Draw',
+            'Dana',
+        ]);
+        expect(players[0]).toHaveClass('border-blue-200', 'bg-blue-100');
+        expect(players[1]).toHaveClass('border-amber-200', 'bg-amber-100');
+        expect(players[2]).toHaveClass('border-green-200', 'bg-green-100');
+        expect(players[3]).toHaveClass('border-slate-200', 'bg-slate-100');
+    });
+
+    it('shows placeholders when the active round has no role assignments', () => {
+        render(<GameOverviewModal {...baseProps} roundRoles={[]} />);
+
+        const roundOrder = screen.getByRole('group', { name: 'Round order' });
+
+        expect(roundOrder).toHaveTextContent('Round 4 order');
+        expect(within(roundOrder).getAllByRole('listitem').map((player) => player.textContent)).toEqual([
+            'Alice',
+            'Bob',
+            'Charlie',
+            'Dana',
+        ]);
     });
 
     it('shows the most recently recorded round breakdown', () => {
@@ -215,14 +271,39 @@ describe('GameOverviewModal', () => {
                 {...baseProps}
                 inProgressRound={{
                     round_number: 4,
-                    scores: [{ team_id: 1, points: 50 }, { team_id: 2, points: 0 }],
+                    scores: [
+                        {
+                            team_id: 1,
+                            points: 50,
+                            accomplishments: [
+                                { label: 'Clean Canastra', count: 2 },
+                                { label: 'Burako', count: 1 },
+                            ],
+                        },
+                        { team_id: 2, points: 0, accomplishments: [] },
+                    ],
                 }}
             />,
         );
 
-        expect(screen.getByText('Round 4 in progress')).toBeInTheDocument();
-        expect(screen.getByText('Red Team: 50')).toBeInTheDocument();
-        expect(screen.getByText('Blue Team: 0')).toBeInTheDocument();
+        const inProgress = screen.getByRole('group', { name: 'Round 4 in progress' });
+        const teamsInProgress = within(inProgress).getAllByRole('listitem');
+
+        expect(teamsInProgress).toHaveLength(2);
+        expect(teamsInProgress[0]).toHaveClass('min-w-0', 'flex-col', 'sm:flex-row');
+        const redTeamDetails = screen.getByLabelText('Red Team in-progress score').parentElement;
+        expect(redTeamDetails).toHaveClass('flex', 'flex-col');
+        expect(redTeamDetails.firstElementChild).toHaveTextContent('Red Team');
+        expect(redTeamDetails.lastElementChild).toHaveAttribute('aria-label', 'Red Team in-progress score');
+        const redTeamBadgeGroup = teamsInProgress[0].querySelector('.flex.flex-wrap');
+        expect(redTeamBadgeGroup).toHaveClass('min-w-0', 'max-w-full', 'flex-1', 'justify-end');
+        expect(teamsInProgress[0]).toHaveTextContent('Red Team');
+        expect(teamsInProgress[0]).toHaveTextContent('50');
+        expect(teamsInProgress[0]).toHaveTextContent('Clean Canastra ×2');
+        expect(teamsInProgress[0]).toHaveTextContent('Burako');
+        expect(teamsInProgress[1]).toHaveTextContent('Blue Team');
+        expect(teamsInProgress[1]).toHaveTextContent('0');
+        expect(teamsInProgress[1]).not.toHaveTextContent('Clean Canastra');
     });
 
     it('does not show a round-in-progress card when none is provided', () => {
@@ -255,7 +336,7 @@ describe('GameOverviewModal', () => {
     });
 
     it('renders gracefully with no teams or rounds yet', () => {
-        render(<GameOverviewModal isOpen onClose={vi.fn()} rounds={[]} selectedGame={null} teams={[]} totalRounds={0} />);
+        render(<GameOverviewModal isOpen onClose={vi.fn()} rounds={[]} selectedGame={null} teams={[]} />);
 
         expect(screen.getByText('No teams yet.')).toBeInTheDocument();
         expect(screen.queryByText(/Last recorded round/)).not.toBeInTheDocument();

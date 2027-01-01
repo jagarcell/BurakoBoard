@@ -288,9 +288,9 @@ export default function Dashboard() {
                 inProgressRound={inProgressRound}
                 onClose={() => setIsOverviewOpen(false)}
                 rounds={initialRounds}
+                roundRoles={initialRoundRoles}
                 selectedGame={gameSummary?.game ? { ...selectedGame, ...gameSummary.game } : selectedGame}
                 teams={initialTeams}
-                totalRounds={initialTotalRounds}
                 wakeLockWarning={wakeLockWarning}
             />
         </AuthenticatedLayout>

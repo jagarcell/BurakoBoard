@@ -1107,7 +1107,29 @@ export default function RoundsCard({ selectedGame, initialTeams = EMPTY_TEAMS, i
 
         onInProgressRoundChange({
             round_number: nextRound,
-            scores: teams.map((team) => ({ team_id: team.id, points: computeTeamScore(team.id) })),
+            scores: teams.map((team) => {
+                const teamValues = baseInputs[team.id] ?? {};
+                const accomplishments = elements.flatMap((element) => {
+                    if (element.input_type === 'quantity') {
+                        const count = parseInt(teamValues[element.id], 10) || 0;
+
+                        return count > 0 ? [{ label: element.label, count }] : [];
+                    }
+
+                    const isComodin = element.name === 'clean_comodin_canastra'
+                        || element.name === 'dirty_comodin_canastra';
+                    const count = (teamValues[element.id] ? 1 : 0)
+                        + (isComodin && playerCount > 4 && teamValues[`${element.id}:2`] ? 1 : 0);
+
+                    return count > 0 ? [{ label: element.label, count }] : [];
+                });
+
+                return {
+                    team_id: team.id,
+                    points: computeTeamScore(team.id),
+                    accomplishments,
+                };
+            }),
         });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- safe: computeTeamScore closes over baseInputs/cardInputs/elements, which are already tracked below
     }, [onInProgressRoundChange, selectedGame?.status, showScoringForm, elements, teams, baseInputs, cardInputs, nextRound]);
