@@ -171,7 +171,7 @@ export default function GameOverviewModal({ isOpen, onClose, teams = [], selecte
                                         return (
                                             <Fragment key={team.id}>
                                                 <div
-                                                    className="flex flex-col items-center gap-2 rounded-xl border border-slate-200 p-4 text-center dark:border-slate-700"
+                                                    className="flex flex-col items-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-center dark:border-slate-700"
                                                 >
                                                     <span className="text-sm font-medium text-slate-700 dark:text-slate-200">
                                                         {team.name}

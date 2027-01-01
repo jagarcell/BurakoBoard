@@ -143,6 +143,8 @@ describe('GameOverviewModal', () => {
         const { rerender } = render(<GameOverviewModal {...baseProps} />);
         const scoreSection = screen.getByRole('region', { name: 'Team scores' });
         const difference = within(scoreSection).getByRole('generic', { name: 'Score difference' });
+        expect(screen.getByText('Red Team').closest('div')).toHaveClass('px-4', 'py-3');
+        expect(screen.getByText('Blue Team').closest('div')).toHaveClass('px-4', 'py-3');
 
         expect(difference).toHaveTextContent('230');
         expect(difference.previousElementSibling).toHaveTextContent('Red Team');
