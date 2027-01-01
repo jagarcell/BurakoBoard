@@ -4,6 +4,18 @@ import ScoreDifference from '@/Components/ScoreDifference';
 import SecondaryButton from '@/Components/SecondaryButton';
 import { Fragment, useEffect, useState } from 'react';
 
+const ROUND_ROLE_LABELS = {
+    cutter: 'Cutter',
+    dealer: 'Dealer',
+    first_draw: 'First Draw',
+};
+
+const ROUND_ROLE_CHIP_COLORS = {
+    Cutter: 'border-blue-200 bg-blue-100 text-blue-700 dark:border-blue-700 dark:bg-blue-900 dark:text-blue-300',
+    Dealer: 'border-amber-200 bg-amber-100 text-amber-700 dark:border-amber-700 dark:bg-amber-900 dark:text-amber-300',
+    'First Draw': 'border-green-200 bg-green-100 text-green-700 dark:border-green-700 dark:bg-green-900 dark:text-green-300',
+};
+
 /**
  * Derives the Tailwind background/text classes for a team's score pill, reusing the same
  * color-coding convention as RoundsCard/RematchHistoryModal: negative → red, zero → bisque/green,
@@ -25,33 +37,34 @@ function scoreChipCls(score, otherScore) {
  * GameOverviewModal
  *
  * A full-viewport modal summarizing the current game at a glance: both teams' scores side by
- * side, and the current round's statistics (active round number, rounds played so far, the most
- * recently recorded round's per-team points, and the round currently being scored, if any).
+ * side, and the current round's recorded per-team points, including any round currently being
+ * scored.
  *
  * @param {Object} props
  * @param {boolean} props.isOpen                 - Whether the modal is visible.
  * @param {() => void} props.onClose             - Called when the user closes the modal.
- * @param {Array<{id:number, name:string, current_score:number}>} [props.teams] - The game's teams.
- * @param {{name?:string, status?:string, target_points?:number|null, current_round_number?:number}|null} [props.selectedGame]
- *        - The currently selected game, used for its name, status, target points, and round progress.
+ * @param {Array<{id:number, name:string, current_score:number, players?:Array<{id:number, display_name:string, seat_number?:number|null}>}>} [props.teams]
+ *        - The game's teams and their players.
+ * @param {{name?:string, status?:string, target_points?:number|null}|null} [props.selectedGame]
+ *        - The currently selected game, used for its name, status, and target points.
  * @param {Array<{round_number:number, scores:Array<{team_id:number, points:number}>}>} [props.rounds]
  *        - Loaded rounds, oldest first; the last entry is the most recently recorded round.
- * @param {number} [props.totalRounds]           - Total number of rounds recorded for the game.
+ * @param {Array<{round_number:number, cutter?:Object, dealer?:Object, first_draw?:Object}>} [props.roundRoles]
+ *        - Role assignments for each round, ordered by round number.
  * @param {{round_number:number, scores:Array<{team_id:number, points:number}>}|null} [props.inProgressRound]
  *        - The round currently being scored (not yet submitted), as reported live by RoundsCard, or
  *          null when there is none to show.
  * @param {string} [props.wakeLockWarning]        - Warning when the screen cannot be kept awake.
  * @return {JSX.Element}
  *
- * Logic: Computes the active round number the same way TeamsCard/RoundsCard do (last completed
- * round + 1 while in progress, otherwise the last completed round itself), derives a winner for
- * finished games from the authoritative `selectedGame.winning_team_id` (falling back to a score
- * comparison only for legacy payloads that omit it, e.g. a tie that the backend still resolved
- * deterministically via `RoundService::resolveWinner`), and looks up the most recent round's
- * per-team points from the tail of `rounds`. All content lives in a single scrollable body inside
- * a full-screen `Modal` so it always fits the viewport regardless of device size.
+ * Logic: Derives a winner for finished games from the authoritative `selectedGame.winning_team_id`
+ * (falling back to a score comparison only for legacy payloads that omit it, e.g. a tie that the
+ * backend still resolved deterministically via `RoundService::resolveWinner`), orders all players
+ * by seat, and looks up the active and most recent round data. All content lives in a single
+ * scrollable body inside a full-screen `Modal` so it always fits the viewport regardless of device
+ * size.
  */
-export default function GameOverviewModal({ isOpen, onClose, teams = [], selectedGame = null, rounds = [], totalRounds = 0, inProgressRound = null, wakeLockWarning = '' }) {
+export default function GameOverviewModal({ isOpen, onClose, teams = [], selectedGame = null, rounds = [], roundRoles = [], inProgressRound = null, wakeLockWarning = '' }) {
     const [isDeckSpinning, setIsDeckSpinning] = useState(false);
     const scoreSnapshot = [
         teams.map(({ id, current_score }) => `${id}:${current_score}`).join('|'),
@@ -70,7 +83,26 @@ export default function GameOverviewModal({ isOpen, onClose, teams = [], selecte
     const activeRoundNumber = selectedGame?.status === 'in_progress'
         ? lastCompletedRoundNumber + 1
         : lastCompletedRoundNumber;
-
+    const currentRoundRoles = roundRoles.find(
+        (roundRole) => Number(roundRole.round_number) === activeRoundNumber,
+    ) ?? null;
+    const orderedPlayers = teams
+        .flatMap((team) => Array.isArray(team.players) ? team.players : [])
+        .sort((firstPlayer, secondPlayer) => {
+            if (firstPlayer.seat_number == null && secondPlayer.seat_number == null) {
+                return firstPlayer.id - secondPlayer.id;
+            }
+            if (firstPlayer.seat_number == null) return 1;
+            if (secondPlayer.seat_number == null) return -1;
+            return firstPlayer.seat_number - secondPlayer.seat_number;
+        });
+    const playerRoleById = Object.entries(ROUND_ROLE_LABELS).reduce((roles, [roleKey, roleLabel]) => {
+        const playerId = currentRoundRoles?.[roleKey]?.player_id;
+        if (playerId != null) {
+            roles[playerId] = roleLabel;
+        }
+        return roles;
+    }, {});
     const lastRound = rounds.length > 0 ? rounds[rounds.length - 1] : null;
     const targetPoints = selectedGame?.target_points ?? null;
 
@@ -173,32 +205,30 @@ export default function GameOverviewModal({ isOpen, onClose, teams = [], selecte
                                 Round Statistics
                             </h4>
 
-                            <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-                                <div className="rounded-xl border border-slate-200 p-3 text-center dark:border-slate-700">
-                                    <dt className="text-xs text-slate-500 dark:text-slate-400">Current Round</dt>
-                                    <dd className="text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-100">
-                                        {activeRoundNumber > 0 ? activeRoundNumber : '—'}
-                                    </dd>
-                                </div>
-                                <div className="rounded-xl border border-slate-200 p-3 text-center dark:border-slate-700">
-                                    <dt className="text-xs text-slate-500 dark:text-slate-400">Rounds Played</dt>
-                                    <dd className="text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-100">
-                                        {totalRounds}
-                                    </dd>
-                                </div>
-                                <div className="rounded-xl border border-slate-200 p-3 text-center dark:border-slate-700">
-                                    <dt className="text-xs text-slate-500 dark:text-slate-400">Target Points</dt>
-                                    <dd className="text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-100">
-                                        {targetPoints ?? '—'}
-                                    </dd>
-                                </div>
-                                <div className="rounded-xl border border-slate-200 p-3 text-center dark:border-slate-700">
-                                    <dt className="text-xs text-slate-500 dark:text-slate-400">Game Status</dt>
-                                    <dd className="text-xl font-semibold capitalize text-slate-900 dark:text-slate-100">
-                                        {selectedGame?.status?.replace('_', ' ') ?? '—'}
-                                    </dd>
-                                </div>
-                            </dl>
+                            <div aria-label="Round order" className="mb-4 rounded-xl border border-slate-200 p-3 dark:border-slate-700" role="group">
+                                <p className="mb-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+                                    Round {activeRoundNumber > 0 ? activeRoundNumber : '—'} order
+                                </p>
+                                <ol aria-label="Players in round order" className="flex flex-wrap items-center gap-2">
+                                    {orderedPlayers.map((player) => {
+                                        const roleLabel = playerRoleById[player.id] ?? null;
+
+                                        return (
+                                            <li
+                                                className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-semibold ${
+                                                    roleLabel
+                                                        ? ROUND_ROLE_CHIP_COLORS[roleLabel]
+                                                        : 'border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-700 dark:text-slate-200'
+                                                }`}
+                                                key={player.id}
+                                            >
+                                                {player.display_name}
+                                                {roleLabel ? ` · ${roleLabel}` : ''}
+                                            </li>
+                                        );
+                                    })}
+                                </ol>
+                            </div>
 
                             {lastRound && (
                                 <div className="mt-4 rounded-xl border border-slate-200 p-3 dark:border-slate-700">
