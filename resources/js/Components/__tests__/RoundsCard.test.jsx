@@ -1766,8 +1766,8 @@ describe('RoundsCard', () => {
                 expect(onInProgressRoundChange).toHaveBeenCalledWith({
                     round_number: 2,
                     scores: [
-                        { team_id: teamA.id, points: 0 },
-                        { team_id: teamB.id, points: 0 },
+                        { team_id: teamA.id, points: 0, accomplishments: [] },
+                        { team_id: teamB.id, points: 0, accomplishments: [] },
                     ],
                 }),
             );
@@ -1789,14 +1789,18 @@ describe('RoundsCard', () => {
 
             const canInputs = await screen.findAllByLabelText('Clean Canastra');
             await user.clear(canInputs[0]);
-            await user.type(canInputs[0], '1');
+            await user.type(canInputs[0], '2');
 
             await waitFor(() =>
                 expect(onInProgressRoundChange).toHaveBeenCalledWith({
                     round_number: 2,
                     scores: [
-                        { team_id: teamA.id, points: 200 },
-                        { team_id: teamB.id, points: 0 },
+                        {
+                            team_id: teamA.id,
+                            points: 400,
+                            accomplishments: [{ label: 'Clean Canastra', count: 2 }],
+                        },
+                        { team_id: teamB.id, points: 0, accomplishments: [] },
                     ],
                 }),
             );
@@ -2853,8 +2857,8 @@ describe('RoundsCard', () => {
                 expect(onInProgressRoundChange).toHaveBeenCalledWith({
                     round_number: 1,
                     scores: [
-                        { team_id: teamA.id, points: 100 },
-                        { team_id: teamB.id, points: 0 },
+                        { team_id: teamA.id, points: 100, accomplishments: [{ label: 'Burako', count: 1 }] },
+                        { team_id: teamB.id, points: 0, accomplishments: [] },
                     ],
                 }),
             );

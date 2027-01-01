@@ -271,14 +271,39 @@ describe('GameOverviewModal', () => {
                 {...baseProps}
                 inProgressRound={{
                     round_number: 4,
-                    scores: [{ team_id: 1, points: 50 }, { team_id: 2, points: 0 }],
+                    scores: [
+                        {
+                            team_id: 1,
+                            points: 50,
+                            accomplishments: [
+                                { label: 'Clean Canastra', count: 2 },
+                                { label: 'Burako', count: 1 },
+                            ],
+                        },
+                        { team_id: 2, points: 0, accomplishments: [] },
+                    ],
                 }}
             />,
         );
 
-        expect(screen.getByText('Round 4 in progress')).toBeInTheDocument();
-        expect(screen.getByText('Red Team: 50')).toBeInTheDocument();
-        expect(screen.getByText('Blue Team: 0')).toBeInTheDocument();
+        const inProgress = screen.getByRole('group', { name: 'Round 4 in progress' });
+        const teamsInProgress = within(inProgress).getAllByRole('listitem');
+
+        expect(teamsInProgress).toHaveLength(2);
+        expect(teamsInProgress[0]).toHaveClass('min-w-0', 'flex-col', 'sm:flex-row');
+        const redTeamDetails = screen.getByLabelText('Red Team in-progress score').parentElement;
+        expect(redTeamDetails).toHaveClass('flex', 'flex-col');
+        expect(redTeamDetails.firstElementChild).toHaveTextContent('Red Team');
+        expect(redTeamDetails.lastElementChild).toHaveAttribute('aria-label', 'Red Team in-progress score');
+        const redTeamBadgeGroup = teamsInProgress[0].querySelector('.flex.flex-wrap');
+        expect(redTeamBadgeGroup).toHaveClass('min-w-0', 'max-w-full', 'flex-1', 'justify-end');
+        expect(teamsInProgress[0]).toHaveTextContent('Red Team');
+        expect(teamsInProgress[0]).toHaveTextContent('50');
+        expect(teamsInProgress[0]).toHaveTextContent('Clean Canastra ×2');
+        expect(teamsInProgress[0]).toHaveTextContent('Burako');
+        expect(teamsInProgress[1]).toHaveTextContent('Blue Team');
+        expect(teamsInProgress[1]).toHaveTextContent('0');
+        expect(teamsInProgress[1]).not.toHaveTextContent('Clean Canastra');
     });
 
     it('does not show a round-in-progress card when none is provided', () => {

@@ -51,7 +51,7 @@ function scoreChipCls(score, otherScore) {
  *        - Loaded rounds, oldest first; the last entry is the most recently recorded round.
  * @param {Array<{round_number:number, cutter?:Object, dealer?:Object, first_draw?:Object}>} [props.roundRoles]
  *        - Role assignments for each round, ordered by round number.
- * @param {{round_number:number, scores:Array<{team_id:number, points:number}>}|null} [props.inProgressRound]
+ * @param {{round_number:number, scores:Array<{team_id:number, points:number, accomplishments?:Array<{label:string, count:number}>}>}|null} [props.inProgressRound]
  *        - The round currently being scored (not yet submitted), as reported live by RoundsCard, or
  *          null when there is none to show.
  * @param {string} [props.wakeLockWarning]        - Warning when the screen cannot be kept awake.
@@ -68,7 +68,9 @@ export default function GameOverviewModal({ isOpen, onClose, teams = [], selecte
     const [isDeckSpinning, setIsDeckSpinning] = useState(false);
     const scoreSnapshot = [
         teams.map(({ id, current_score }) => `${id}:${current_score}`).join('|'),
-        inProgressRound?.scores?.map(({ team_id, points }) => `${team_id}:${points}`).join('|') ?? '',
+        inProgressRound?.scores?.map(({ team_id, points, accomplishments = [] }) =>
+            `${team_id}:${points}:${accomplishments.map(({ label, count }) => `${label}:${count}`).join(',')}`,
+        ).join('|') ?? '',
     ].join('::');
     const hasTwoTeams = teams.length === 2;
     const winnerTeamId =
@@ -149,9 +151,9 @@ export default function GameOverviewModal({ isOpen, onClose, teams = [], selecte
                     </p>
                 )}
 
-                <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-6">
-                    <div className="mx-auto flex max-w-3xl flex-col gap-8">
-                        <section aria-label="Team scores">
+                <div className="min-w-0 flex-1 overflow-y-auto px-4 py-6 sm:px-6">
+                    <div className="mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-8">
+                        <section aria-label="Team scores" className="min-w-0">
                             <h4 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                                 Score
                             </h4>
@@ -200,7 +202,7 @@ export default function GameOverviewModal({ isOpen, onClose, teams = [], selecte
                             )}
                         </section>
 
-                        <section aria-label="Current round statistics">
+                        <section aria-label="Current round statistics" className="min-w-0">
                             <h4 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                                 Round Statistics
                             </h4>
@@ -253,21 +255,48 @@ export default function GameOverviewModal({ isOpen, onClose, teams = [], selecte
                             )}
 
                             {inProgressRound && (
-                                <div className="mt-4 rounded-xl border border-blue-200 bg-blue-50/60 p-3 dark:border-blue-800 dark:bg-blue-900/20">
+                                <div
+                                    aria-label={`Round ${inProgressRound.round_number} in progress`}
+                                    className="mt-4 rounded-xl border border-blue-200 bg-blue-50/60 p-3 dark:border-blue-800 dark:bg-blue-900/20"
+                                    role="group"
+                                >
                                     <p className="mb-2 text-xs font-medium text-blue-700 dark:text-blue-300">
                                         Round {inProgressRound.round_number} in progress
                                     </p>
-                                    <div className="flex flex-wrap gap-2">
+                                    <div className="space-y-2" role="list">
                                         {teams.map((team) => {
                                             const teamScore = inProgressRound.scores?.find((s) => s.team_id === team.id) ?? null;
+                                            const accomplishments = teamScore?.accomplishments ?? [];
 
                                             return (
-                                                <span
-                                                    className="inline-flex items-center rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+                                                <div
+                                                    className="flex min-w-0 flex-col gap-2 rounded-lg border border-blue-100 bg-white/60 p-2 dark:border-blue-900 dark:bg-slate-900/20 sm:flex-row sm:items-center sm:justify-between"
                                                     key={team.id}
+                                                    role="listitem"
                                                 >
-                                                    {team.name}: {teamScore ? teamScore.points : 0}
-                                                </span>
+                                                    <div className="flex min-w-0 flex-col items-start gap-1">
+                                                        <span className="min-w-0 break-words text-sm font-semibold text-blue-900 dark:text-blue-100">
+                                                            {team.name}
+                                                        </span>
+                                                        <span
+                                                            aria-label={`${team.name} in-progress score`}
+                                                            className="inline-flex items-center rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+                                                        >
+                                                            {teamScore ? teamScore.points : 0}
+                                                        </span>
+                                                    </div>
+                                                    <div className="flex min-w-0 max-w-full flex-1 flex-wrap items-center justify-end gap-2">
+                                                        {accomplishments.map(({ label, count }) => (
+                                                            <span
+                                                                aria-label={`${team.name} accomplishment: ${label}`}
+                                                                className="inline-flex max-w-full items-center break-words rounded-full bg-white px-2.5 py-0.5 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-200 dark:bg-slate-800 dark:text-blue-200 dark:ring-blue-800"
+                                                                key={label}
+                                                            >
+                                                                {label}{count > 1 ? ` ×${count}` : ''}
+                                                            </span>
+                                                        ))}
+                                                    </div>
+                                                </div>
                                             );
                                         })}
                                     </div>
