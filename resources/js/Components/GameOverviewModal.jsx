@@ -365,7 +365,7 @@ export default function GameOverviewModal({ isOpen, onClose, teams = [], selecte
                                                         )}
                                                     </div>
                                                     {hasTwoTeams && index === 0 && (
-                                                        <ScoreDifference firstTeam={teams[0]} secondTeam={teams[1]} responsive />
+                                                        <ScoreDifference firstTeam={teams[0]} radius="asymmetric" secondTeam={teams[1]} responsive />
                                                     )}
                                                 </Fragment>
                                             );
