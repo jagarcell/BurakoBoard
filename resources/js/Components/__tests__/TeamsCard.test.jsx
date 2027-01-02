@@ -1252,8 +1252,11 @@ describe('TeamsCard', () => {
 
             await screen.findByText('Team Alpha');
 
-            expect(screen.getByRole('generic', { name: 'Score difference' })).toBeInTheDocument();
-            expect(screen.getByRole('generic', { name: 'Score difference' })).toHaveTextContent('400');
+            const scoreDifference = screen.getByRole('generic', { name: 'Score difference' });
+
+            expect(scoreDifference).toBeInTheDocument();
+            expect(scoreDifference).toHaveTextContent('400');
+            expect(scoreDifference.parentElement).toHaveClass('px-6');
         });
 
         it('shows the difference row with the absolute value when the second team leads', async () => {

@@ -462,7 +462,9 @@ className="flex flex-shrink-0 items-center gap-1.5 rounded-full bg-yellow-400 px
                                     )}
                                 </div>
                                 {slot === 0 && teams.length === 2 && (
-                                    <ScoreDifference firstTeam={teams[0]} secondTeam={teams[1]} />
+                                    <div className="px-6">
+                                        <ScoreDifference firstTeam={teams[0]} secondTeam={teams[1]} />
+                                    </div>
                                 )}
                                 </Fragment>
                             );
