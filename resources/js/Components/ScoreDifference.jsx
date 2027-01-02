@@ -18,10 +18,13 @@ export default function ScoreDifference({ firstTeam, secondTeam, responsive = fa
         ? firstTeam
         : secondTeam.current_score > firstTeam.current_score ? secondTeam : null;
     const firstLeads = leader === firstTeam;
+    const asymmetricRadiusClassName = leader === secondTeam
+        ? 'rounded-[0.75rem_0.3rem_0.3rem_0.75rem]'
+        : 'rounded-[0.3rem_0.75rem_0.75rem_0.3rem]';
     const radiusClassName = radius === 'asymmetric'
-        ? firstLeads
-            ? 'rounded-[0.3rem_0.75rem_0.75rem_0.3rem]'
-            : 'rounded-[0.75rem_0.3rem_0.3rem_0.75rem]'
+        ? responsive
+            ? `rounded-xl sm:${asymmetricRadiusClassName}`
+            : asymmetricRadiusClassName
         : 'rounded-xl';
 
     useLayoutEffect(() => {
