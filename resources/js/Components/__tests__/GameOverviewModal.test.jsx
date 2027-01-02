@@ -133,6 +133,8 @@ describe('GameOverviewModal', () => {
     it('renders both teams scores when open', () => {
         render(<GameOverviewModal {...baseProps} />);
 
+        const scoreSection = screen.getByRole('region', { name: 'Team scores' });
+        expect(scoreSection.firstElementChild).toHaveClass('rounded-xl', 'border', 'p-3');
         expect(screen.getByText('Red Team')).toBeInTheDocument();
         expect(screen.getByText('Blue Team')).toBeInTheDocument();
         expect(screen.getByText('350')).toBeInTheDocument();
@@ -229,6 +231,9 @@ describe('GameOverviewModal', () => {
     it('shows the active round order inline by player duty', () => {
         render(<GameOverviewModal {...baseProps} />);
 
+        const roundDetails = screen.getByText('ROUND STATISTICS').closest('details');
+        expect(roundDetails).toHaveAttribute('open');
+
         const roundOrder = screen.getByRole('group', { name: 'Round order' });
         const players = within(roundOrder).getAllByRole('listitem');
 
@@ -243,6 +248,72 @@ describe('GameOverviewModal', () => {
         expect(players[1]).toHaveClass('border-amber-200', 'bg-amber-100');
         expect(players[2]).toHaveClass('border-green-200', 'bg-green-100');
         expect(players[3]).toHaveClass('border-slate-200', 'bg-slate-100');
+    });
+
+    it('expands round order and history each time the overview opens', () => {
+        const { rerender } = render(<GameOverviewModal {...baseProps} />);
+        const summary = screen.getByText('ROUND STATISTICS');
+        const getRoundDetails = () => summary.closest('details');
+
+        fireEvent.click(summary);
+        expect(getRoundDetails()).not.toHaveAttribute('open');
+
+        rerender(<GameOverviewModal {...baseProps} isOpen={false} />);
+        rerender(<GameOverviewModal {...baseProps} />);
+
+        expect(getRoundDetails()).toHaveAttribute('open');
+    });
+
+    it('collapses round order and history when a new accomplishment is added', () => {
+        const { rerender } = render(
+            <GameOverviewModal
+                {...baseProps}
+                inProgressRound={{
+                    round_number: 4,
+                    scores: [{ team_id: 1, points: 0, accomplishments: [] }, { team_id: 2, points: 0, accomplishments: [] }],
+                }}
+            />,
+        );
+        const roundDetails = screen.getByText('ROUND STATISTICS').closest('details');
+
+        expect(roundDetails).toHaveAttribute('open');
+
+        rerender(
+            <GameOverviewModal
+                {...baseProps}
+                inProgressRound={{
+                    round_number: 4,
+                    scores: [
+                        { team_id: 1, points: 200, accomplishments: [{ label: 'Clean Canastra', count: 1 }] },
+                        { team_id: 2, points: 0, accomplishments: [] },
+                    ],
+                }}
+            />,
+        );
+
+        expect(roundDetails).not.toHaveAttribute('open');
+    });
+
+    it('expands round order and history when a round is recorded', () => {
+        const { rerender } = render(<GameOverviewModal {...baseProps} />);
+        const summary = screen.getByText('ROUND STATISTICS');
+        const roundDetails = summary.closest('details');
+
+        fireEvent.click(summary);
+        expect(roundDetails).not.toHaveAttribute('open');
+
+        rerender(
+            <GameOverviewModal
+                {...baseProps}
+                rounds={[
+                    ...baseProps.rounds,
+                    { round_number: 4, scores: [{ team_id: 1, points: 200 }, { team_id: 2, points: 40 }] },
+                ]}
+                selectedGame={{ ...baseProps.selectedGame, current_round_number: 4 }}
+            />,
+        );
+
+        expect(roundDetails).toHaveAttribute('open');
     });
 
     it('shows placeholders when the active round has no role assignments', () => {
@@ -282,17 +353,22 @@ describe('GameOverviewModal', () => {
                                 { label: 'Burako', count: 1 },
                             ],
                         },
-                        { team_id: 2, points: 0, accomplishments: [] },
+                        { team_id: 2, points: -10, accomplishments: [] },
                     ],
                 }}
             />,
         );
 
-        const inProgress = screen.getByRole('group', { name: 'Round 4 in progress' });
+        const inProgressSection = screen.getByRole('region', { name: 'Round in progress' });
+        const inProgress = within(inProgressSection).getByRole('group', { name: 'ROUND 4 IN PROGRESS' });
         const teamsInProgress = within(inProgress).getAllByRole('listitem');
 
         expect(teamsInProgress).toHaveLength(2);
         expect(teamsInProgress[0]).toHaveClass('min-w-0', 'flex-col', 'sm:flex-row');
+        expect(teamsInProgress[0]).toHaveClass('border-blue-100', 'bg-white/60');
+        expect(teamsInProgress[1]).toHaveClass('border-red-200', 'bg-red-50');
+        expect(screen.getByLabelText('Red Team in-progress score')).toHaveClass('bg-green-100', 'text-green-800');
+        expect(screen.getByLabelText('Blue Team in-progress score')).toHaveClass('bg-red-100', 'text-red-800');
         const redTeamDetails = screen.getByLabelText('Red Team in-progress score').parentElement;
         expect(redTeamDetails).toHaveClass('flex', 'flex-col');
         expect(redTeamDetails.firstElementChild).toHaveTextContent('Red Team');
@@ -304,8 +380,42 @@ describe('GameOverviewModal', () => {
         expect(teamsInProgress[0]).toHaveTextContent('Clean Canastra ×2');
         expect(teamsInProgress[0]).toHaveTextContent('Burako');
         expect(teamsInProgress[1]).toHaveTextContent('Blue Team');
-        expect(teamsInProgress[1]).toHaveTextContent('0');
+        expect(teamsInProgress[1]).toHaveTextContent('-10');
         expect(teamsInProgress[1]).not.toHaveTextContent('Clean Canastra');
+    });
+
+    it('uses higher and lower positive score colors for in-progress score badges', () => {
+        const { rerender } = render(
+            <GameOverviewModal
+                {...baseProps}
+                inProgressRound={{
+                    round_number: 4,
+                    scores: [
+                        { team_id: 1, points: 50, accomplishments: [] },
+                        { team_id: 2, points: 100, accomplishments: [] },
+                    ],
+                }}
+            />,
+        );
+
+        expect(screen.getByLabelText('Red Team in-progress score')).toHaveClass('bg-yellow-100', 'text-yellow-800');
+        expect(screen.getByLabelText('Blue Team in-progress score')).toHaveClass('bg-green-100', 'text-green-800');
+
+        rerender(
+            <GameOverviewModal
+                {...baseProps}
+                inProgressRound={{
+                    round_number: 4,
+                    scores: [
+                        { team_id: 1, points: 100, accomplishments: [] },
+                        { team_id: 2, points: 50, accomplishments: [] },
+                    ],
+                }}
+            />,
+        );
+
+        expect(screen.getByLabelText('Red Team in-progress score')).toHaveClass('bg-green-100', 'text-green-800');
+        expect(screen.getByLabelText('Blue Team in-progress score')).toHaveClass('bg-yellow-100', 'text-yellow-800');
     });
 
     it('does not show a round-in-progress card when none is provided', () => {
