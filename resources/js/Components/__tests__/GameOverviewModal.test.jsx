@@ -229,6 +229,9 @@ describe('GameOverviewModal', () => {
     it('shows the active round order inline by player duty', () => {
         render(<GameOverviewModal {...baseProps} />);
 
+        const roundDetails = screen.getByText('Round order and history').closest('details');
+        expect(roundDetails).toHaveAttribute('open');
+
         const roundOrder = screen.getByRole('group', { name: 'Round order' });
         const players = within(roundOrder).getAllByRole('listitem');
 
@@ -243,6 +246,72 @@ describe('GameOverviewModal', () => {
         expect(players[1]).toHaveClass('border-amber-200', 'bg-amber-100');
         expect(players[2]).toHaveClass('border-green-200', 'bg-green-100');
         expect(players[3]).toHaveClass('border-slate-200', 'bg-slate-100');
+    });
+
+    it('expands round order and history each time the overview opens', () => {
+        const { rerender } = render(<GameOverviewModal {...baseProps} />);
+        const summary = screen.getByText('Round order and history');
+        const getRoundDetails = () => summary.closest('details');
+
+        fireEvent.click(summary);
+        expect(getRoundDetails()).not.toHaveAttribute('open');
+
+        rerender(<GameOverviewModal {...baseProps} isOpen={false} />);
+        rerender(<GameOverviewModal {...baseProps} />);
+
+        expect(getRoundDetails()).toHaveAttribute('open');
+    });
+
+    it('collapses round order and history when a new accomplishment is added', () => {
+        const { rerender } = render(
+            <GameOverviewModal
+                {...baseProps}
+                inProgressRound={{
+                    round_number: 4,
+                    scores: [{ team_id: 1, points: 0, accomplishments: [] }, { team_id: 2, points: 0, accomplishments: [] }],
+                }}
+            />,
+        );
+        const roundDetails = screen.getByText('Round order and history').closest('details');
+
+        expect(roundDetails).toHaveAttribute('open');
+
+        rerender(
+            <GameOverviewModal
+                {...baseProps}
+                inProgressRound={{
+                    round_number: 4,
+                    scores: [
+                        { team_id: 1, points: 200, accomplishments: [{ label: 'Clean Canastra', count: 1 }] },
+                        { team_id: 2, points: 0, accomplishments: [] },
+                    ],
+                }}
+            />,
+        );
+
+        expect(roundDetails).not.toHaveAttribute('open');
+    });
+
+    it('expands round order and history when a round is recorded', () => {
+        const { rerender } = render(<GameOverviewModal {...baseProps} />);
+        const summary = screen.getByText('Round order and history');
+        const roundDetails = summary.closest('details');
+
+        fireEvent.click(summary);
+        expect(roundDetails).not.toHaveAttribute('open');
+
+        rerender(
+            <GameOverviewModal
+                {...baseProps}
+                rounds={[
+                    ...baseProps.rounds,
+                    { round_number: 4, scores: [{ team_id: 1, points: 200 }, { team_id: 2, points: 40 }] },
+                ]}
+                selectedGame={{ ...baseProps.selectedGame, current_round_number: 4 }}
+            />,
+        );
+
+        expect(roundDetails).toHaveAttribute('open');
     });
 
     it('shows placeholders when the active round has no role assignments', () => {

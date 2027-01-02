@@ -2,7 +2,7 @@ import CardSpinner from '@/Components/CardSpinner';
 import Modal from '@/Components/Modal';
 import ScoreDifference from '@/Components/ScoreDifference';
 import SecondaryButton from '@/Components/SecondaryButton';
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 
 const ROUND_ROLE_LABELS = {
     cutter: 'Cutter',
@@ -66,6 +66,12 @@ function scoreChipCls(score, otherScore) {
  */
 export default function GameOverviewModal({ isOpen, onClose, teams = [], selectedGame = null, rounds = [], roundRoles = [], inProgressRound = null, wakeLockWarning = '' }) {
     const [isDeckSpinning, setIsDeckSpinning] = useState(false);
+    const [isRoundDetailsOpen, setIsRoundDetailsOpen] = useState(true);
+    const hasMountedRoundDetailsRef = useRef(false);
+    const previousOverviewOpenRef = useRef(isOpen);
+    const previousGameIdRef = useRef(selectedGame?.id ?? null);
+    const previousLastRoundNumberRef = useRef(null);
+    const previousAccomplishmentCountsRef = useRef(new Map());
     const scoreSnapshot = [
         teams.map(({ id, current_score }) => `${id}:${current_score}`).join('|'),
         inProgressRound?.scores?.map(({ team_id, points, accomplishments = [] }) =>
@@ -107,6 +113,48 @@ export default function GameOverviewModal({ isOpen, onClose, teams = [], selecte
     }, {});
     const lastRound = rounds.length > 0 ? rounds[rounds.length - 1] : null;
     const targetPoints = selectedGame?.target_points ?? null;
+
+    useEffect(() => {
+        const currentGameId = selectedGame?.id ?? null;
+        const currentLastRoundNumber = lastRound?.round_number ?? null;
+        const currentAccomplishmentCounts = new Map();
+
+        inProgressRound?.scores?.forEach((teamScore) => {
+            teamScore.accomplishments?.forEach(({ label, count }) => {
+                const key = `${teamScore.team_id}:${label}`;
+                currentAccomplishmentCounts.set(
+                    key,
+                    (currentAccomplishmentCounts.get(key) ?? 0) + count,
+                );
+            });
+        });
+
+        if (!hasMountedRoundDetailsRef.current) {
+            hasMountedRoundDetailsRef.current = true;
+        } else if (!isOpen) {
+            // Keep the next open action authoritative and baseline changes made while hidden.
+        } else if (!previousOverviewOpenRef.current || currentGameId !== previousGameIdRef.current) {
+            setIsRoundDetailsOpen(true);
+        } else if (
+            currentLastRoundNumber !== null
+            && (previousLastRoundNumberRef.current === null || currentLastRoundNumber > previousLastRoundNumberRef.current)
+        ) {
+            setIsRoundDetailsOpen(true);
+        } else {
+            const hasNewAccomplishment = [...currentAccomplishmentCounts].some(
+                ([key, count]) => count > (previousAccomplishmentCountsRef.current.get(key) ?? 0),
+            );
+
+            if (hasNewAccomplishment) {
+                setIsRoundDetailsOpen(false);
+            }
+        }
+
+        previousOverviewOpenRef.current = isOpen;
+        previousGameIdRef.current = currentGameId;
+        previousLastRoundNumberRef.current = currentLastRoundNumber;
+        previousAccomplishmentCountsRef.current = currentAccomplishmentCounts;
+    }, [inProgressRound, isOpen, lastRound?.round_number, selectedGame?.id]);
 
     useEffect(() => {
         if (!isOpen) {
@@ -153,106 +201,73 @@ export default function GameOverviewModal({ isOpen, onClose, teams = [], selecte
 
                 <div className="min-w-0 flex-1 overflow-y-auto px-4 py-6 sm:px-6">
                     <div className="mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-8">
-                        <section aria-label="Team scores" className="min-w-0">
-                            <h4 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                                Score
-                            </h4>
-
-                            {teams.length === 0 ? (
-                                <p className="text-sm text-slate-500 dark:text-slate-400">No teams yet.</p>
-                            ) : (
-                                <div className={`grid grid-cols-1 gap-4 ${hasTwoTeams ? 'sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]' : 'sm:grid-cols-2'}`}>
-                                    {teams.map((team, index) => {
-                                        const otherTeam = teams[1 - index] ?? null;
-                                        const remaining = targetPoints != null
-                                            ? Math.max(0, targetPoints - team.current_score)
-                                            : null;
-
-                                        return (
-                                            <Fragment key={team.id}>
-                                                <div
-                                                    className="flex flex-col items-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-center dark:border-slate-700"
-                                                >
-                                                    <span className="text-sm font-medium text-slate-700 dark:text-slate-200">
-                                                        {team.name}
-                                                        {winnerTeamId === team.id && (
-                                                            <span className="ml-2 inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-900 dark:text-amber-300">
-                                                                Winner
-                                                            </span>
-                                                        )}
-                                                    </span>
-                                                    <span
-                                                        className={`inline-flex min-w-[3.5rem] items-center justify-center rounded-full px-4 py-1 text-2xl font-bold tabular-nums ${scoreChipCls(team.current_score, otherTeam?.current_score ?? null)}`}
-                                                    >
-                                                        {team.current_score}
-                                                    </span>
-                                                    {remaining !== null && selectedGame?.status === 'in_progress' && (
-                                                        <span className="text-xs text-slate-500 dark:text-slate-400">
-                                                            {remaining} to target
-                                                        </span>
-                                                    )}
-                                                </div>
-                                                {hasTwoTeams && index === 0 && (
-                                                    <ScoreDifference firstTeam={teams[0]} secondTeam={teams[1]} responsive />
-                                                )}
-                                            </Fragment>
-                                        );
-                                    })}
-                                </div>
-                            )}
-                        </section>
-
                         <section aria-label="Current round statistics" className="min-w-0">
                             <h4 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                                 Round Statistics
                             </h4>
 
-                            <div aria-label="Round order" className="mb-4 rounded-xl border border-slate-200 p-3 dark:border-slate-700" role="group">
-                                <p className="mb-2 text-xs font-medium text-slate-500 dark:text-slate-400">
-                                    Round {activeRoundNumber > 0 ? activeRoundNumber : '—'} order
-                                </p>
-                                <ol aria-label="Players in round order" className="flex flex-wrap items-center gap-2">
-                                    {orderedPlayers.map((player) => {
-                                        const roleLabel = playerRoleById[player.id] ?? null;
+                            <details
+                                className="mb-4 rounded-xl border border-slate-200 dark:border-slate-700"
+                                open={isRoundDetailsOpen}
+                            >
+                                <summary
+                                    className="cursor-pointer px-3 py-2 text-xs font-medium text-slate-500 dark:text-slate-400"
+                                    onClick={(event) => {
+                                        event.preventDefault();
+                                        setIsRoundDetailsOpen((previous) => !previous);
+                                    }}
+                                >
+                                    Round order and history
+                                </summary>
+                                <div className="px-3 pb-3">
+                                    <div aria-label="Round order" className="rounded-xl border border-slate-200 p-3 dark:border-slate-700" role="group">
+                                        <p className="mb-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+                                            Round {activeRoundNumber > 0 ? activeRoundNumber : '—'} order
+                                        </p>
+                                        <ol aria-label="Players in round order" className="flex flex-wrap items-center gap-2">
+                                            {orderedPlayers.map((player) => {
+                                                const roleLabel = playerRoleById[player.id] ?? null;
 
-                                        return (
-                                            <li
-                                                className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-semibold ${
-                                                    roleLabel
-                                                        ? ROUND_ROLE_CHIP_COLORS[roleLabel]
-                                                        : 'border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-700 dark:text-slate-200'
-                                                }`}
-                                                key={player.id}
-                                            >
-                                                {player.display_name}
-                                                {roleLabel ? ` · ${roleLabel}` : ''}
-                                            </li>
-                                        );
-                                    })}
-                                </ol>
-                            </div>
-
-                            {lastRound && (
-                                <div className="mt-4 rounded-xl border border-slate-200 p-3 dark:border-slate-700">
-                                    <p className="mb-2 text-xs font-medium text-slate-500 dark:text-slate-400">
-                                        Last recorded round ({lastRound.round_number})
-                                    </p>
-                                    <div className="flex flex-wrap gap-2">
-                                        {teams.map((team) => {
-                                            const teamScore = lastRound.scores?.find((s) => s.team_id === team.id) ?? null;
-
-                                            return (
-                                                <span
-                                                    className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-slate-700 dark:bg-slate-700 dark:text-slate-200"
-                                                    key={team.id}
-                                                >
-                                                    {team.name}: {teamScore ? teamScore.points : 0}
-                                                </span>
-                                            );
-                                        })}
+                                                return (
+                                                    <li
+                                                        className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-semibold ${
+                                                            roleLabel
+                                                                ? ROUND_ROLE_CHIP_COLORS[roleLabel]
+                                                                : 'border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-700 dark:text-slate-200'
+                                                        }`}
+                                                        key={player.id}
+                                                    >
+                                                        {player.display_name}
+                                                        {roleLabel ? ` · ${roleLabel}` : ''}
+                                                    </li>
+                                                );
+                                            })}
+                                        </ol>
                                     </div>
+
+                                    {lastRound && (
+                                        <div className="mt-4 rounded-xl border border-slate-200 p-3 dark:border-slate-700">
+                                            <p className="mb-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+                                                Last recorded round ({lastRound.round_number})
+                                            </p>
+                                            <div className="flex flex-wrap gap-2">
+                                                {teams.map((team) => {
+                                                    const teamScore = lastRound.scores?.find((s) => s.team_id === team.id) ?? null;
+
+                                                    return (
+                                                        <span
+                                                            className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-slate-700 dark:bg-slate-700 dark:text-slate-200"
+                                                            key={team.id}
+                                                        >
+                                                            {team.name}: {teamScore ? teamScore.points : 0}
+                                                        </span>
+                                                    );
+                                                })}
+                                            </div>
+                                        </div>
+                                    )}
                                 </div>
-                            )}
+                            </details>
 
                             {inProgressRound && (
                                 <div
@@ -300,6 +315,55 @@ export default function GameOverviewModal({ isOpen, onClose, teams = [], selecte
                                             );
                                         })}
                                     </div>
+                                </div>
+                            )}
+                        </section>
+
+                        <section aria-label="Team scores" className="min-w-0">
+                            <h4 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                                Score
+                            </h4>
+
+                            {teams.length === 0 ? (
+                                <p className="text-sm text-slate-500 dark:text-slate-400">No teams yet.</p>
+                            ) : (
+                                <div className={`grid grid-cols-1 gap-4 ${hasTwoTeams ? 'sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]' : 'sm:grid-cols-2'}`}>
+                                    {teams.map((team, index) => {
+                                        const otherTeam = teams[1 - index] ?? null;
+                                        const remaining = targetPoints != null
+                                            ? Math.max(0, targetPoints - team.current_score)
+                                            : null;
+
+                                        return (
+                                            <Fragment key={team.id}>
+                                                <div
+                                                    className="flex flex-col items-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-center dark:border-slate-700"
+                                                >
+                                                    <span className="text-sm font-medium text-slate-700 dark:text-slate-200">
+                                                        {team.name}
+                                                        {winnerTeamId === team.id && (
+                                                            <span className="ml-2 inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-900 dark:text-amber-300">
+                                                                Winner
+                                                            </span>
+                                                        )}
+                                                    </span>
+                                                    <span
+                                                        className={`inline-flex min-w-[3.5rem] items-center justify-center rounded-full px-4 py-1 text-2xl font-bold tabular-nums ${scoreChipCls(team.current_score, otherTeam?.current_score ?? null)}`}
+                                                    >
+                                                        {team.current_score}
+                                                    </span>
+                                                    {remaining !== null && selectedGame?.status === 'in_progress' && (
+                                                        <span className="text-xs text-slate-500 dark:text-slate-400">
+                                                            {remaining} to target
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                {hasTwoTeams && index === 0 && (
+                                                    <ScoreDifference firstTeam={teams[0]} secondTeam={teams[1]} responsive />
+                                                )}
+                                            </Fragment>
+                                        );
+                                    })}
                                 </div>
                             )}
                         </section>
