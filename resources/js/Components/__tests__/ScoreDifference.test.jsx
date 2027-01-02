@@ -32,7 +32,8 @@ describe('ScoreDifference', () => {
 
         rerender(<ScoreDifference firstTeam={firstTeam} radius="asymmetric" secondTeam={secondTeam} responsive />);
         expect(within(difference).getByText('Difference').parentElement).toHaveClass(
-            'rounded-[0.3rem_0.75rem_0.75rem_0.3rem]',
+            'rounded-xl',
+            'sm:rounded-[0.3rem_0.75rem_0.75rem_0.3rem]',
         );
 
         rerender(
@@ -44,7 +45,8 @@ describe('ScoreDifference', () => {
             />,
         );
         expect(within(difference).getByText('Difference').parentElement).toHaveClass(
-            'rounded-[0.75rem_0.3rem_0.3rem_0.75rem]',
+            'rounded-xl',
+            'sm:rounded-[0.75rem_0.3rem_0.3rem_0.75rem]',
         );
     });
 
