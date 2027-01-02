@@ -135,6 +135,10 @@ describe('GameOverviewModal', () => {
 
         const scoreSection = screen.getByRole('region', { name: 'Team scores' });
         expect(scoreSection.firstElementChild).toHaveClass('rounded-xl', 'border', 'p-3');
+        const scoreDifference = within(scoreSection).getByRole('generic', { name: 'Score difference' });
+        expect(within(scoreDifference).getByText('Difference').parentElement).toHaveClass(
+            'rounded-[0.3rem_0.75rem_0.75rem_0.3rem]',
+        );
         expect(screen.getByText('Red Team')).toBeInTheDocument();
         expect(screen.getByText('Blue Team')).toBeInTheDocument();
         expect(screen.getByText('350')).toBeInTheDocument();

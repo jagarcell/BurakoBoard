@@ -14,6 +14,7 @@ describe('ScoreDifference', () => {
         expect(within(difference).getByText('Red Team leads')).toBeInTheDocument();
         expect(difference.firstChild).toHaveAttribute('aria-hidden', 'true');
         expect(difference.firstChild).toHaveClass('-mb-px', 'sm:mb-0', 'sm:-mr-px');
+        expect(within(difference).getByText('Difference').parentElement).toHaveClass('rounded-xl');
         expect(difference.firstChild.firstChild).toHaveClass(
             '[clip-path:polygon(50%_0%,0%_100%,100%_100%)]',
             'sm:[clip-path:polygon(0%_50%,100%_0%,100%_100%)]',
@@ -27,6 +28,23 @@ describe('ScoreDifference', () => {
         expect(difference.lastChild.firstChild).toHaveClass(
             '[clip-path:polygon(0%_0%,100%_0%,50%_100%)]',
             'sm:[clip-path:polygon(0%_0%,100%_50%,0%_100%)]',
+        );
+
+        rerender(<ScoreDifference firstTeam={firstTeam} radius="asymmetric" secondTeam={secondTeam} responsive />);
+        expect(within(difference).getByText('Difference').parentElement).toHaveClass(
+            'rounded-[0.3rem_0.75rem_0.75rem_0.3rem]',
+        );
+
+        rerender(
+            <ScoreDifference
+                firstTeam={firstTeam}
+                radius="asymmetric"
+                secondTeam={{ ...secondTeam, current_score: 500 }}
+                responsive
+            />,
+        );
+        expect(within(difference).getByText('Difference').parentElement).toHaveClass(
+            'rounded-[0.75rem_0.3rem_0.3rem_0.75rem]',
         );
     });
 

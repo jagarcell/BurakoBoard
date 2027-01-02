@@ -7,9 +7,10 @@ import { useLayoutEffect, useRef, useState } from 'react';
  * @param {{name: string, current_score: number}} props.firstTeam First displayed team.
  * @param {{name: string, current_score: number}} props.secondTeam Second displayed team.
  * @param {boolean} [props.responsive=false] Orient the arrow horizontally on wider screens.
+ * @param {'uniform'|'asymmetric'} [props.radius='uniform'] Corner-radius variant for the difference rectangle.
  * @return {JSX.Element}
  */
-export default function ScoreDifference({ firstTeam, secondTeam, responsive = false }) {
+export default function ScoreDifference({ firstTeam, secondTeam, responsive = false, radius = 'uniform' }) {
     const labelRef = useRef(null);
     const [triangleWidth, setTriangleWidth] = useState(null);
     const difference = Math.abs(firstTeam.current_score - secondTeam.current_score);
@@ -17,6 +18,11 @@ export default function ScoreDifference({ firstTeam, secondTeam, responsive = fa
         ? firstTeam
         : secondTeam.current_score > firstTeam.current_score ? secondTeam : null;
     const firstLeads = leader === firstTeam;
+    const radiusClassName = radius === 'asymmetric'
+        ? firstLeads
+            ? 'rounded-[0.3rem_0.75rem_0.75rem_0.3rem]'
+            : 'rounded-[0.75rem_0.3rem_0.3rem_0.75rem]'
+        : 'rounded-xl';
 
     useLayoutEffect(() => {
         const width = labelRef.current.getBoundingClientRect().width;
@@ -57,7 +63,7 @@ export default function ScoreDifference({ firstTeam, secondTeam, responsive = fa
     return (
         <div aria-label="Score difference" className={responsive ? 'flex flex-col sm:flex-row sm:items-stretch' : undefined}>
             {firstLeads && arrow}
-            <div className={`px-6 py-3 text-center ${responsive ? 'sm:flex sm:flex-col sm:justify-center' : ''} ${leader ? 'bg-indigo-50 dark:bg-indigo-900' : 'bg-slate-50 dark:bg-slate-800'}`}>
+            <div className={`${radiusClassName} px-6 py-3 text-center ${responsive ? 'sm:flex sm:flex-col sm:justify-center' : ''} ${leader ? 'bg-indigo-50 dark:bg-indigo-900' : 'bg-slate-50 dark:bg-slate-800'}`}>
                 <p ref={labelRef} className={`w-fit mx-auto text-xs font-semibold uppercase tracking-[0.25em] ${leader ? 'text-indigo-400' : 'text-slate-400'}`}>
                     Difference
                 </p>
